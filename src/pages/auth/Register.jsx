@@ -114,7 +114,7 @@ const Register=()=>{
                         <Typography
                         component="h1"
                         sx={{
-                            fontWeight: 800,
+                            fontWeight: 700,
                             color: "#581C87",
                             fontSize: { xs: "1.8rem", sm: "2.2rem" },
                             mb: 1,

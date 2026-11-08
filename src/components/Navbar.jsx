@@ -32,6 +32,7 @@ const Navbar = () => {
         <Typography
           variant="h6"
           sx={{
+             color: "#581C87",
             flexGrow: 1,
             fontSize: {
               xs: "1rem",
