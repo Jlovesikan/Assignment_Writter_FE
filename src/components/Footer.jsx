@@ -1,4 +1,6 @@
+
 import { useEffect, useState } from "react";
+
 import {
   Box,
   Container,
@@ -20,9 +22,12 @@ import {
 } from "@mui/icons-material";
 
 import { Link as RouterLink } from "react-router-dom";
-import getFooter  from "../services/footerService";
+import{getFooter} from "../services/footerService"
 
-
+const PRIMARY = "#581C87";
+const SECONDARY = "#6B21A8";
+const ICON_COLOR = "#7E22CE";
+const BORDER_COLOR = "#D8B4FE";
 
 const Footer = () => {
   const [footer, setFooter] = useState(null);
@@ -36,36 +41,96 @@ const Footer = () => {
           setFooter(data.footer);
         }
       } catch (error) {
-        console.error("Failed to fetch footer:", error);
+        console.error("Footer loading error:", error);
       }
     };
 
     fetchFooter();
   }, []);
 
-  if (!footer) {
-    return null;
-  }
+  if (!footer) return null;
+
+  const footerLinkStyle = {
+    color: SECONDARY,
+    fontSize: "0.9rem",
+    textDecoration: "none",
+    transition: "color 0.3s ease",
+    "&:hover": {
+      color: "#9333EA",
+    },
+  };
+
+  const headingStyle = {
+    color: PRIMARY,
+    fontSize: "1rem",
+    fontWeight: 600,
+    mb: 2,
+  };
+
+  const socialIconStyle = {
+    color: ICON_COLOR,
+    fontSize: "1.35rem",
+    transition: "0.3s",
+    "&:hover": {
+      color: "#9333EA",
+      transform: "translateY(-3px)",
+    },
+  };
+
+  const socialLinks = [
+    {
+      name: "Facebook",
+      url: footer.socialLinks?.facebook,
+      icon: <Facebook />,
+    },
+    {
+      name: "Instagram",
+      url: footer.socialLinks?.instagram,
+      icon: <Instagram />,
+    },
+    {
+      name: "LinkedIn",
+      url: footer.socialLinks?.linkedin,
+      icon: <LinkedIn />,
+    },
+    {
+      name: "YouTube",
+      url: footer.socialLinks?.youtube,
+      icon: <YouTube />,
+    },
+  ];
 
   return (
     <Box
       component="footer"
       sx={{
-        backgroundColor: "#E9D5FF",
-        color: "#581C87",
+        bgcolor: "#E9D5FF",
+        color: PRIMARY,
+        
       }}
     >
-      <Container maxWidth="lg" sx={{paddingTop:2,paddingBottom:1}}>
-        <Grid container spacing={4}>
-          
-          {/* Website Info */}
-          <Grid size={{ xs: 12, md: 4 }}>
+      <Container
+       
+        sx={{
+          pt: 3,
+          pb: 1,
+          maxWidth: {
+            xs: "85%",
+            md: "1200px",
+            lg: "1280px",
+          },
+          mx: "auto",
+        }}
+      >
+        {/* Main Footer Content */}
+        <Grid container spacing={{ xs: 3, md: 3 }}>
+
+          {/* Website Information */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography
-              variant="h5"
               sx={{
-                fontWeight: 700,
-                color: "#581C87",
-                mb: 3,
+                ...headingStyle,
+                fontSize: "1.1rem",
               }}
             >
               {footer.websiteName}
@@ -74,121 +139,113 @@ const Footer = () => {
             <Typography
               variant="body2"
               sx={{
-                color: "#6B21A8",
-                lineHeight: 1.8,
-                maxWidth: 350,
+                color: SECONDARY,
+                lineHeight: 1.7,
+                mb: 2,
               }}
             >
               {footer.description}
             </Typography>
 
-            {/* Social Links */}
-            <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
-              {footer.socialLinks?.facebook && (
-                <Link
-                  href={footer.socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ color: "#581C87" }}
-                >
-                  <Facebook />
-                </Link>
-              )}
-
-              {footer.socialLinks?.instagram && (
-                <Link
-                  href={footer.socialLinks.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ color: "#581C87" }}
-                >
-                  <Instagram />
-                </Link>
-              )}
-
-              {footer.socialLinks?.linkedin && (
-                <Link
-                  href={footer.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ color: "#581C87" }}
-                >
-                  <LinkedIn />
-                </Link>
-              )}
-
-              {footer.socialLinks?.youtube && (
-                <Link
-                  href={footer.socialLinks.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ color: "#581C87" }}
-                >
-                  <YouTube />
-                </Link>
+            <Stack
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                gap: 1.5,
+              }}
+            >
+              {socialLinks.map(
+                (social) =>
+                  social.url && (
+                    <Link
+                      key={social.name}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.name}
+                      sx={socialIconStyle}
+                    >
+                      {social.icon}
+                    </Link>
+                  )
               )}
             </Stack>
           </Grid>
 
           {/* Quick Links */}
-          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 600,
-                color: "#581C87",
-                mb: 2,
-              }}
-            >
+          <Grid 
+            size={{
+              xs: 12, 
+              sm: 6, 
+              md: 3 
+            }}
+            sx={{
+              px:5,
+               display: {
+                xs: "none",
+                md: "block",
+              },
+            }}
+          >
+
+              <Typography sx={headingStyle}>
               Quick Links
             </Typography>
 
-            <Stack spacing={1.2}>
+            <Stack
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 1,
+              }}
+            >
               {footer.quickLinks?.map((item, index) => (
                 <Link
                   key={index}
                   component={RouterLink}
                   to={item.link}
                   underline="none"
-                  sx={{
-                    color: "#6B21A8",
-                    "&:hover": {
-                      color: "#581C87",
-                    },
-                  }}
+                  sx={footerLinkStyle}
                 >
                   {item.label}
                 </Link>
               ))}
             </Stack>
+
+            
           </Grid>
 
           {/* Services */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 600,
-                color: "#581C87",
-                mb: 2,
-              }}
-            >
-              Services
+          <Grid 
+          size={{ xs: 12,
+           sm: 6, 
+           md: 3 
+           }}
+           sx={{
+             display: {
+              xs: "none",
+              md: "block",
+            },
+           }}
+           >
+            <Typography sx={headingStyle}>
+              Our Services
             </Typography>
 
-            <Stack spacing={1.2}>
+            <Stack
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 1,
+              }}
+            >
               {footer.services?.map((item, index) => (
                 <Link
                   key={index}
                   component={RouterLink}
                   to={item.link}
                   underline="none"
-                  sx={{
-                    color: "#6B21A8",
-                    "&:hover": {
-                      color: "#581C87",
-                    },
-                  }}
+                  sx={footerLinkStyle}
                 >
                   {item.label}
                 </Link>
@@ -196,132 +253,179 @@ const Footer = () => {
             </Stack>
           </Grid>
 
-          {/* Contact */}
-          <Grid size={{ xs: 12, md: 3.5 }}>
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 600,
-                color: "#581C87",
-                mb: 2,
-              }}
-            >
+          {/* Contact Information */}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Typography sx={headingStyle}>
               Contact Us
             </Typography>
 
-            <Stack spacing={1.5}>
+            <Stack
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.5,
+               
+              }}
+            >
               {footer.email && (
-                <Stack  spacing={1}
-                 sx={{
-                  display:"flex",
-                  alignItems:"center",
-                  flexDirection:"row",
-                 }}
-                 >
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
                   <Email
-                    fontSize="small"
-                    sx={{ color: "#7E22CE" }}
+                    sx={{
+                      color: ICON_COLOR,
+                      fontSize: "1.2rem",
+                    }}
                   />
 
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "#6B21A8" }}
+                  <Link
+                    href={`mailto:${footer.email}`}
+                    underline="none"
+                    sx={footerLinkStyle}
                   >
                     {footer.email}
-                  </Typography>
-                </Stack>
+                  </Link>
+                </Box>
               )}
 
               {footer.phone && (
-                <Stack 
-                spacing={1}
-                 sx={{
-                  display:"flex",
-                  alignItems:"center",
-                  flexDirection:"row",
-                 }}
-                 >
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
                   <Phone
-                    fontSize="small"
-                    sx={{ color: "#7E22CE" }}
+                    sx={{
+                      color: ICON_COLOR,
+                      fontSize: "1.2rem",
+                    }}
                   />
 
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "#6B21A8" }}
+                  <Link
+                    href={`tel:${footer.phone}`}
+                    underline="none"
+                    sx={footerLinkStyle}
                   >
                     {footer.phone}
-                  </Typography>
-                </Stack>
+                  </Link>
+                </Box>
               )}
 
               {footer.address && (
-                <Stack
-                  spacing={1}
-                 sx={{
-                  display:"flex",
-                  alignItems:"center",
-                  flexDirection:"row",
-                 }}
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 1,
+                  }}
                 >
                   <LocationOn
-                    fontSize="small"
                     sx={{
-                      color: "#7E22CE",
-                      mt: 0.2,
+                      color: ICON_COLOR,
+                      fontSize: "1.2rem",
                     }}
                   />
 
                   <Typography
                     variant="body2"
-                    sx={{ color: "#6B21A8" }}
+                    sx={{
+                      color: SECONDARY,
+                      lineHeight: 1.6,
+                    }}
                   >
                     {footer.address}
                   </Typography>
-                </Stack>
+                </Box>
               )}
             </Stack>
           </Grid>
         </Grid>
 
+        {/* Footer Bottom */}
         <Divider
           sx={{
             my: 2,
-            borderColor: "#D8B4FE",
+            borderColor: BORDER_COLOR,
           }}
         />
 
-       <Box
-      sx={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: 2,
-        flexWrap: "wrap",
-      }}
-      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              md: "1fr auto 1fr",
+            },
+            alignItems: "center",
+            gap: 2,
+            pb: 1,
+          }}
+        >
           {/* Copyright - Left */}
           <Typography
-            variant="body2"
             sx={{
-              color: "#7E22CE",
+              color: ICON_COLOR,
+              fontSize: "0.8rem",
+              textAlign: {
+                xs: "center",
+                md: "left",
+              },
             }}
           >
             {footer.copyrightText}
           </Typography>
 
+          {/* Privacy and Terms - Center */}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+            }}
+          >
+            <Link
+              component={RouterLink}
+              to={footer.privacyPolicyLink || "/privacy-policy"}
+              underline="none"
+              sx={footerLinkStyle}
+            >
+              Privacy Policy
+            </Link>
+
+            <Link
+              component={RouterLink}
+              to={footer.termsLink || "/terms-and-conditions"}
+              underline="none"
+              sx={footerLinkStyle}
+            >
+              Terms & Conditions
+            </Link>
+          </Box>
+
           {/* Tagline - Right */}
           <Typography
-            variant="body2"
             sx={{
-              color: "#7E22CE",
+              color: ICON_COLOR,
+              fontSize: "0.8rem",
               fontWeight: 500,
-              textAlign: { xs: "left", sm: "right" },
+              textAlign: {
+                xs: "center",
+                md: "right",
+              },
             }}
           >
             {footer.tagline}
           </Typography>
-      </Box>
+        </Box>
       </Container>
     </Box>
   );

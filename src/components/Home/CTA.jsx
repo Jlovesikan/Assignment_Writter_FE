@@ -55,7 +55,7 @@ const CTA = () => {
           xs: 2,
           sm: 3,
         },
-        bgcolor: cta.backgroundColor,
+        background: cta.backgroundColor,
       }}
     >
       <Container maxWidth="md">

@@ -115,19 +115,24 @@ const ServicesSection =()=>{
                   sm:6,
                   md:4
                   }}
+                  sx={{
+                    px:{md:3,xs:5},
+
+                  }}
                   key={service._id}
                 >
                   <Card
                     sx={{
                       height: "100%",
+                      width:"100%",
                       border: "1px solid #E9D5FF",
-                      boxShadow: "none",
+                      boxShadow: "0 4px 20px rgba(88, 28, 135, 0.08)",
                       borderRadius: 2,
                       overflow: "hidden",
                       transition: "0.3s",
                       "&:hover": {
-                        borderColor: "#A855F7",
-                        transform: "translateY(-4px)",
+                        boxShadow: "0 12px 30px rgba(88, 28, 135, 0.16)",
+                        transform: "translateY(-8px)",
                         cursor:"pointer"
                       },
                     }}
@@ -136,15 +141,24 @@ const ServicesSection =()=>{
                     {service.image && (
                       <CardMedia
                         component="img"
-                        height="200"
                         image={`http://localhost:5000/${service.image.replace(
                           /\\/g,
                           "/"
                         )}`}
                         alt={service.title}
                         sx={{
-                          objectFit: "cover",
-                        }}
+                                height: {
+                                xs: 200,
+                                sm: 220,
+                                md: 240,
+                                },
+                                width: "100%",
+                                objectFit: "cover",
+                                transition: "transform 0.4s ease",
+                                "&:hover": {
+                                transform: "scale(1.06)",
+                                },
+                        }}       
                       />
                     )}
 

@@ -8,6 +8,8 @@ import Login from "./pages/auth/Login";
 import Dashboard from "./pages/auth/admin/customer/Dashboard";
 import Myorders from "./pages/auth/admin/customer/MyOrders";
 import Profile from "./pages/auth/admin/customer/Profile";
+import About from "./pages/About";
+import Team from "./pages/Team";
 
 function App(){
   return(
@@ -18,7 +20,13 @@ function App(){
     <Routes>
 
       {/* Public */}
-        <Route path="/" element={<Home/>} />
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/team" element={<Team />} />
+        {/* <Route path="/blog" element={<Blog />} />
+        <Route path="/reviews" element={<Reviews />} /> */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Auth */}
         <Route path="/login" element={<Login/>} />

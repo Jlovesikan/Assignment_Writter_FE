@@ -1,199 +1,212 @@
-import { AppBar, Box, Button, Drawer, IconButton, Toolbar, Typography } from "@mui/material";
+
+import {
+  AppBar,
+  Box,
+  Button,
+  Container,
+  Drawer,
+  IconButton,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+
 import { useState } from "react";
 import MenuIcon from "@mui/icons-material/Menu";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 const Navbar = () => {
-  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
-  
-  const closeMobileMenu=()=>{
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
+
+  // Navigation links
+  const navLinks = [
+    { label: "Home", path: "/" },
+    { label: "About", path: "/about" },
+    { label: "Team", path: "/team" },
+    { label: "Blog", path: "/blog" },
+    { label: "Reviews", path: "/reviews" },
+    { label: "Login", path: "/login" },
+    { label: "Register", path: "/register" },
+  ];
+
+  // Desktop navigation styles
+  const desktopLinkStyle = {
+    color: "#581C87",
+    fontSize: "0.95rem",
+    fontWeight: 500,
+    textTransform: "none",
+    borderRadius: 0,
+    px: 1.5,
+    py: 1,
+    position: "relative",
+
+    "&:hover": {
+      color: "#9333EA",
+      bgcolor: "transparent",
+    },
+
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: 2,
+      left: "50%",
+      width: 0,
+      height: "2px",
+      bgcolor: "#9333EA",
+      transform: "translateX(-50%)",
+      transition: "width 0.3s ease",
+    },
+
+    "&.active::after": {
+      width: "70%",
+    },
+
+    "&.active": {
+      color: "#9333EA",
+    },
+  };
+
+  // Mobile navigation styles
+  const mobileLinkStyle = {
+    color: "#581C87",
+    fontSize: "1rem",
+    fontWeight: 500,
+    textTransform: "none",
+    justifyContent: "flex-start",
+    borderRadius: 0,
+    px: 2,
+    py: 1.5,
+    borderBottom: "2px solid transparent",
+
+    "&:hover": {
+      color: "#9333EA",
+      bgcolor: "transparent",
+    },
+
+    "&.active": {
+      color: "#9333EA",
+      borderBottom: "2px solid #9333EA",
+    },
+  };
+
   return (
     <>
     <AppBar
-      position="static"
+      position="sticky"
       sx={{
         bgcolor: "#E9D5FF",
         color: "#581C87",
         boxShadow: "none",
       }}
-    >
-      <Toolbar
-        sx={{
-          px: {
-            xs: 2,
-            sm: 3,
-            md: 5,
-          },
-          py: 1,
-        }}
       >
-        <Typography
-          variant="h6"
+       <Container maxWidth="lg">
+
+    
+        <Toolbar
           sx={{
-             color: "#581C87",
-            flexGrow: 1,
-            fontSize: {
-              xs: "1rem",
-              sm: "1.15rem",
-              md: "1.25rem",
-            },
+           
+            py: 1,
           }}
         >
-          Assignment Writer
-        </Typography>
+          {/* Website Logo / Name */}
+          <Typography
+            variant="h6"
+            sx={{
+              color: "#581C87",
+              flexGrow: 1,
+              fontSize: {
+                xs: "1rem",
+                sm: "1.15rem",
+                md: "1.25rem",
+              },
+              fontWeight: 600,
+            }}
+          >
+            Assignment Writer
+          </Typography>
 
+          {/* Desktop Navigation */}
+          <Box
+            sx={{
+              display: { xs: "none", md: "flex" },
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
+            {navLinks.map((item) => (
+              <Button
+                key={item.path}
+                component={NavLink}
+                to={item.path}
+                end={item.path === "/"}
+                sx={desktopLinkStyle}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </Box>
+
+          {/* Mobile Menu Icon */}
+          <IconButton
+            onClick={() => setMobileMenuOpen(true)}
+            sx={{
+              display: { xs: "flex", md: "none" },
+              color: "#581C87",
+            }}
+          >
+            <MenuIcon />
+          </IconButton>
+        </Toolbar>
+        </Container>
+      </AppBar>
+
+      {/* Mobile Drawer */}
+      <Drawer
+        anchor="right"
+        open={mobileMenuOpen}
+        onClose={closeMobileMenu}
+      >
         <Box
           sx={{
-            display: {xs:"none",md:"flex"},
-            gap: {
-              xs: 0.5,
-              sm: 1,
-            },
+            width: 250,
+            p: 3,
+            display: "flex",
+            flexDirection: "column",
+            gap: 1,
+            bgcolor: "#E9D5FF",
+            minHeight: "100%",
           }}
         >
-       
-          <Button
-            component={Link}
-            to="/"
-            variant="contained"
-            size="small"
+          <Typography
             sx={{
-              bgcolor: "#A855F7",
-              color: "#fff",
-              px: {
-                xs: 1.2,
-                sm: 2,
-                md: 3,
-              },
-              py: 0.8,
-              boxShadow: "none",
-              borderRadius: 1,
-
-              "&:hover": {
-                bgcolor: "#9333EA",
-              },
+              color: "#581C87",
+              fontSize: "1.15rem",
+              fontWeight: 600,
+              mb: 2,
             }}
           >
-            Home
-          </Button>
+            Assignment Writer
+          </Typography>
 
-          <Button
-            component={Link}
-            to="/login"
-            variant="contained"
-            size="small"
-            sx={{
-              bgcolor: "#A855F7",
-              color: "#fff",
-              px: {
-                xs: 1.2,
-                sm: 2,
-                md: 3,
-              },
-              py: 0.8,
-              boxShadow: "none",
-              borderRadius: 1,
-
-              "&:hover": {
-                bgcolor: "#9333EA",
-              },
-            }}
-          >
-            Login
-          </Button>
-
-          <Button
-            component={Link}
-            to="/register"
-            variant="contained"
-            size="small"
-            sx={{
-              bgcolor: "#A855F7",
-              color: "#fff",
-              px: {
-                xs: 1.2,
-                sm: 2,
-                md: 3,
-              },
-              py: 0.8,
-              boxShadow: "none",
-              borderRadius: 1,
-
-              "&:hover": {
-                bgcolor: "#9333EA",
-              },
-            }}
-          >
-            Register
-          </Button>
+          {navLinks.map((item) => (
+            <Button
+              key={item.path}
+              component={NavLink}
+              to={item.path}
+              end={item.path === "/"}
+              onClick={closeMobileMenu}
+              sx={mobileLinkStyle}
+            >
+              {item.label}
+            </Button>
+          ))}
         </Box>
+      </Drawer>
 
-         <IconButton
-        onClick={() => setMobileMenuOpen(true)}
-        sx={{
-        display: { xs: "flex", md: "none" },
-        color: "#581C87",
-        }}
-        >
-          <MenuIcon />
-        </IconButton>
-      </Toolbar>
-    </AppBar>
-
-    <Drawer
-    anchor="right"
-    open={mobileMenuOpen}
-    onClose={closeMobileMenu}
-  >
-      <Box
-        sx={{
-          width: 240,
-          p: 3,
-          display: "flex",
-          flexDirection: "column",
-          gap: 1.5,
-        }}
-      >
-        <Button
-          component={Link}
-          to="/"
-          onClick={() => setMobileMenuOpen(false)}
-          sx={{
-            color: "#581C87",
-            justifyContent: "flex-start",
-          }}
-        >
-          Home
-        </Button>
-
-        <Button
-          component={Link}
-          to="/login"
-          onClick={() => setMobileMenuOpen(false)}
-          sx={{
-            color: "#581C87",
-            justifyContent: "flex-start",
-          }}
-        >
-          Login
-        </Button>
-
-        <Button
-          component={Link}
-          to="/register"
-          onClick={() => setMobileMenuOpen(false)}
-          sx={{
-            color: "#581C87",
-            justifyContent: "flex-start",
-          }}
-        >
-          Register
-        </Button>
-      </Box>
-
-    </Drawer>
+   
     </>
   );
 };
