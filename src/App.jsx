@@ -10,6 +10,12 @@ import Myorders from "./pages/auth/admin/customer/MyOrders";
 import Profile from "./pages/auth/admin/customer/Profile";
 import About from "./pages/About";
 import Team from "./pages/Team";
+import Blog from "./pages/Blog";
+import BlogDetails from "./pages/BlogDetails";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
+import Contact from "./components/Home/Contact";
+
 
 function App(){
   return(
@@ -23,10 +29,13 @@ function App(){
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/team" element={<Team />} />
-        {/* <Route path="/blog" element={<Blog />} />
-        <Route path="/reviews" element={<Reviews />} /> */}
+         <Route path="/blog" element={<Blog />}/>
+         <Route path="/blog/:slug" element={<BlogDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy/>} />
+         <Route path="/terms-and-conditions" element={<TermsConditions/>} />
+         <Route path="/contactUs" element={<Contact/>} />
 
         {/* Auth */}
         <Route path="/login" element={<Login/>} />

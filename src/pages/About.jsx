@@ -138,11 +138,11 @@ const About = () => {
 
   // Section Label Style
   const sectionLabel = {
-    color: SECONDARY,
-    fontSize: 12,
-    fontWeight: 600,
+    color: "#9333EA",
+    fontWeight: 700,
     letterSpacing: 2,
-    mb: 1.5,
+    mb: 2,
+    textAlign: "center",
   };
 
   // Heading Style
@@ -151,6 +151,7 @@ const About = () => {
     fontWeight: 600,
     fontSize: { xs: 27, md: 34 },
     lineHeight: 1.35,
+    textAlign:"center",
   };
 
   return (
@@ -166,7 +167,7 @@ const About = () => {
         sx={{
           background:"linear-gradient(135deg, #E9D5FF, #C084FC)",
           py: { xs: 8, md: 10 },
-          borderBottom: "1px solid #E9D5FF",
+          textAlign: "center",
         }}
       >
         <Container maxWidth="md">
@@ -182,9 +183,8 @@ const About = () => {
               variant="h2"
               sx={{
                 color: PRIMARY,
-                fontWeight: 600,
-                fontSize: { xs: 32, sm: 39, md: 46 },
-                lineHeight: 1.25,
+                 fontWeight: 800,
+                fontSize: { xs: "2rem", md: "3.2rem" },
                 mb: 2,
               }}
             >
@@ -194,11 +194,11 @@ const About = () => {
             {about.subtitle && (
               <Typography
                 sx={{
-                  color: "#766384",
-                  fontSize: { xs: 14, md: 16 },
-                  lineHeight: 1.9,
-                  maxWidth: 650,
+                 color: "#6B6375",
+                  maxWidth: "650px",
                   mx: "auto",
+                  lineHeight: 1.8,
+                  fontSize: { xs: "0.95rem", md: "1.05rem" },
                 }}
               >
                 {about.subtitle}
@@ -241,6 +241,7 @@ const About = () => {
                 fontSize: 15,
                 lineHeight: 2,
                 whiteSpace: "pre-line",
+                textAlign:"center"
               }}
             >
               {about.description}
@@ -354,14 +355,14 @@ const About = () => {
             </Typography>
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={2}>
             {/* Mission */}
             <Grid size={{ xs: 12, md: 6 }}>
               <Paper
                 elevation={0}
                 sx={{
                   p: { xs: 3, md: 4 },
-                  height: "100%",
+                  height: {md:"100%",xs:"80%"},
                   bgcolor: "#FFFFFF",
                   border: "1px solid #EDE4F5",
                   borderRadius: 0,
@@ -427,7 +428,7 @@ const About = () => {
                 elevation={0}
                 sx={{
                   p: { xs: 3, md: 4 },
-                  height: "100%",
+                   height: {md:"100%",xs:"80%"},
                   bgcolor: "#FFFFFF",
                   border: "1px solid #EDE4F5",
                   borderRadius: 0,
@@ -497,11 +498,12 @@ const About = () => {
           sx={{
             bgcolor: "#F0E4FC",
             paddingTop:5,
+            paddingBottom:{md:0,xs:5},
             marginTop:3,
-            marginBottom:9
+            marginBottom:{md:9,xs:0}
           }}
         >
-          <Box sx={{ textAlign: "center", mb: 5 }}>
+          <Box sx={{ textAlign: "center", mb:5 }}>
             <Typography sx={sectionLabel}>
               {about.achievementsLabel}
             </Typography>
@@ -541,7 +543,7 @@ const About = () => {
                     sx={{
                       p: { xs: 2, md: 3 },
                       height: {md:"90%",xs:"80%"},
-                      minHeight: 165,
+                     minHeight:165,
                       bgcolor: "#FFFFFF",
                       border: "1px solid #EDE4F5",
                       borderRadius: 0,

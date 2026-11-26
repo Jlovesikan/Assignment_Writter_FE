@@ -44,7 +44,7 @@ const ServicesSection =()=>{
             sm: 7,
             md: 9,
           },
-          bgcolor:"#FAF7FF",
+         background: "linear-gradient(145deg, #F5EDFF 0%, #E9D5FF 50%, #F8F3FF 100%)",
         }}
       >
         <Container maxWidth="lg">
@@ -52,7 +52,7 @@ const ServicesSection =()=>{
             variant="h2"
             sx={{
               textAlign: "center",
-              color: "#581C87",
+              color: "#3B0764",
               fontWeight: 700,
               fontSize: {
                 xs: "2rem",
@@ -69,17 +69,29 @@ const ServicesSection =()=>{
           <Typography
             sx={{
               textAlign: "center",
-              color: "#6B21A8",
+              color: "#9333EA",
               fontSize: {
                 xs: "0.95rem",
                 sm: "1rem",
               },
-              mb: 5,
+             
               fontFamily: "var(--sans)",
             }}
           >
             Professional academic writing services tailored to your needs.
           </Typography>
+
+            <Box
+            sx={{
+              width: 75,
+              height: 4,
+              borderRadius: 5,
+              background: "linear-gradient(90deg, #9333EA, #C084FC)",
+              mx: "auto",
+              mt: 2.5,
+               mb: 5,
+            }}
+          />
 
           {/* Loading */}
           {loading && (
@@ -124,16 +136,35 @@ const ServicesSection =()=>{
                   <Card
                     sx={{
                       height: "100%",
-                      width:"100%",
-                      border: "1px solid #E9D5FF",
-                      boxShadow: "0 4px 20px rgba(88, 28, 135, 0.08)",
-                      borderRadius: 2,
+                      width: "100%",
+                      border: "1px solid rgba(168, 85, 247, 0.18)",
+                      background: "linear-gradient(145deg, #FFFFFF 0%, #FCF9FF 100%)",
+                      boxShadow: "0 8px 24px rgba(88, 28, 135, 0.07)",
                       overflow: "hidden",
-                      transition: "0.3s",
+                      position: "relative",
+                      px:1,
+                      py:1,
+                      transition: "all 0.35s ease",
+
+                      "&::before": {
+                        content: '""',
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        height: "4px",
+                        opacity: 0,
+                        transition: "opacity 0.3s ease",
+                      },
+
                       "&:hover": {
-                        boxShadow: "0 12px 30px rgba(88, 28, 135, 0.16)",
-                        transform: "translateY(-8px)",
-                        cursor:"pointer"
+                        borderColor: "#C084FC",
+                        boxShadow: "0 18px 40px rgba(88, 28, 135, 0.14)",
+                        transform: "translateY(-6px)",
+
+                        "&::before": {
+                          opacity: 1,
+                        },
                       },
                     }}
                   >
@@ -150,14 +181,13 @@ const ServicesSection =()=>{
                                 height: {
                                 xs: 200,
                                 sm: 220,
-                                md: 240,
+                                md: 200,
                                 },
+                                borderRadius:3,
+                                 boxShadow: "0 18px 40px rgba(88, 28, 135, 0.14)",
                                 width: "100%",
                                 objectFit: "cover",
-                                transition: "transform 0.4s ease",
-                                "&:hover": {
-                                transform: "scale(1.06)",
-                                },
+                              
                         }}       
                       />
                     )}

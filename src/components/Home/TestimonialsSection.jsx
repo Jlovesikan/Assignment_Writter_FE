@@ -124,7 +124,7 @@ const TestimonialsSection = () => {
                 mt: 1,
                 mb: 2,
                 fontWeight: 700,
-                color: "#581C87",
+                color: "#3B0764",
                 fontSize: {
                   xs: "2rem",
                   sm: "2.4rem",
@@ -137,7 +137,7 @@ const TestimonialsSection = () => {
 
             <Typography
               sx={{
-                color: "#6B21A8",
+                color: "#9333EA",
                 lineHeight: 1.8,
                 maxWidth: 500,
               }}

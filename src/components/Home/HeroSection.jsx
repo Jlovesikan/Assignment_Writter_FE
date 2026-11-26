@@ -37,11 +37,48 @@ const HeroSection=()=>{
       {/* Hero Section */}
       <Box
         sx={{
-          backgroundColor: "#F5F3FF",
-          py: { xs: 7, sm: 9, md: 11 },
+           background: "#F5F3FF",
+          py: { xs: 5, sm: 9, md: 5 },
+          px: { xs: 2, sm: 3, md: 5 },
         }}
       >
-        <Container maxWidth="lg">
+          <Container
+          maxWidth="lg"
+          sx={{
+            background:
+              "linear-gradient(145deg, #F5EDFF 0%, #E9D5FF 50%, #F8F3FF 100%)",
+            py: { xs: 4, md: 6 },
+            px: { xs: 2, sm: 3, md: 5 },
+
+            borderRadius: { xs: 3, md: 5 },
+
+            border: "1px solid rgba(168, 85, 247, 0.18)",
+
+            boxShadow: `
+              0 20px 50px rgba(88, 28, 135, 0.10),
+              0 6px 18px rgba(168, 85, 247, 0.08),
+              inset 0 1px 0 rgba(255, 255, 255, 0.7)
+            `,
+
+            position: "relative",
+            overflow: "hidden",
+
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              top: -80,
+              right: -60,
+              width: 220,
+              height: 220,
+              borderRadius: "50%",
+              background: "rgba(255,255,255,0.25)",
+              filter: "blur(2px)",
+              pointerEvents: "none",
+            },
+
+            transition: "all 0.3s ease",
+          }}
+        >
           <Box
             sx={{
               maxWidth: "100%",
@@ -87,7 +124,7 @@ const HeroSection=()=>{
                     <Typography
                     variant="h1"
                     sx={{
-                      color: "#581C87",
+                      color: "#3B0764",
                       fontWeight: 700,
                       fontSize: {
                         xs: "2.2rem",
@@ -103,7 +140,7 @@ const HeroSection=()=>{
 
                     <Typography
                       sx={{
-                        color: "#6B21A8",
+                        color: "#9333EA",
                         fontSize: {
                           xs: "1rem",
                           sm: "1.05rem",
@@ -125,7 +162,7 @@ const HeroSection=()=>{
                     >
                       <Button
                       component={Link}
-                      to={item.buttonLink || "/"}
+                      to={item.buttonLink || "/dashboard"}
                       variant="contained"
                       sx={{
                       backgroundColor: "#A855F7",
@@ -168,7 +205,10 @@ const HeroSection=()=>{
                            height: { xs: 300, sm: 400, md: 470 },
                           objectFit: "cover",
                           borderRadius: 3,
-                          display: "block",
+                         display: {
+                          xs: "none",
+                          md: "block",
+                        },
                         }}
                       />
                   

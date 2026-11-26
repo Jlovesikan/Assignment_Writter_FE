@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+ baseURL: import.meta.env.VITE_API_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -22,5 +22,7 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+
+export const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_URL;
 
 export default api;

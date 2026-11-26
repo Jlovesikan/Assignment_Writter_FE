@@ -64,7 +64,7 @@ const FAQ = () => {
           <Typography
             component="h2"
             sx={{
-              color: "#581C87",
+              color: "#3B0764",
               fontWeight: 700,
               fontSize: {
                 xs: "1.8rem",
@@ -80,7 +80,7 @@ const FAQ = () => {
 
           <Typography
             sx={{
-              color: "#6B21A8",
+              color: "#9333EA",
               fontSize: {
                 xs: "0.9rem",
                 sm: "1rem",

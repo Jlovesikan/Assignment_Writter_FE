@@ -27,9 +27,10 @@ const Navbar = () => {
     { label: "About", path: "/about" },
     { label: "Team", path: "/team" },
     { label: "Blog", path: "/blog" },
-    { label: "Reviews", path: "/reviews" },
+    { label: "Contact Us", path: "/contactUs" },
     { label: "Login", path: "/login" },
     { label: "Register", path: "/register" },
+    
   ];
 
   // Desktop navigation styles
@@ -113,16 +114,15 @@ const Navbar = () => {
         >
           {/* Website Logo / Name */}
           <Typography
-            variant="h6"
             sx={{
               color: "#581C87",
               flexGrow: 1,
               fontSize: {
-                xs: "1rem",
-                sm: "1.15rem",
-                md: "1.25rem",
+                xs: "1.35rem",
+                sm: "1.4rem",
+                md: "1.5rem",
               },
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             Assignment Writer
