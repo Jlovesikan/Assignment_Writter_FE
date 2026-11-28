@@ -22,7 +22,7 @@ import {
 } from "@mui/icons-material";
 
 import { Link as RouterLink } from "react-router-dom";
-import{getFooter} from "../services/footerService"
+import { getFooter } from "../services/footerService";
 
 const PRIMARY = "#581C87";
 const SECONDARY = "#6B21A8";
@@ -54,27 +54,60 @@ const Footer = () => {
     color: SECONDARY,
     fontSize: "0.9rem",
     textDecoration: "none",
-    transition: "color 0.3s ease",
+    width: "fit-content",
+    transition: "all 0.3s ease",
+
     "&:hover": {
       color: "#9333EA",
+      transform: "translateX(4px)",
     },
   };
 
   const headingStyle = {
     color: PRIMARY,
     fontSize: "1rem",
-    fontWeight: 600,
-    mb: 2,
+    fontWeight: 800,
+    mb: 2.5,
+    letterSpacing: 0.2,
   };
 
   const socialIconStyle = {
+    width: 39,
+    height: 39,
+    borderRadius: "12px",
+    backgroundColor: "rgba(255,255,255,0.65)",
+    border: "1px solid #E9D5FF",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     color: ICON_COLOR,
-    fontSize: "1.35rem",
-    transition: "0.3s",
+    transition: "all 0.3s ease",
+
     "&:hover": {
-      color: "#9333EA",
-      transform: "translateY(-3px)",
+      color: "#FFFFFF",
+      backgroundColor: "#9333EA",
+      borderColor: "#9333EA",
+      transform: "translateY(-4px)",
+      boxShadow: "0 6px 15px rgba(147,51,234,0.25)",
     },
+
+    "& svg": {
+      fontSize: "1.2rem",
+    },
+  };
+
+  const contactIconStyle = {
+    width: 37,
+    height: 37,
+    minWidth: 37,
+    borderRadius: "11px",
+    backgroundColor: "#D8B4FE",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: ICON_COLOR,
+    border: "1px solid #E9D5FF",
+    transition: "all 0.3s ease",
   };
 
   const socialLinks = [
@@ -104,16 +137,47 @@ const Footer = () => {
     <Box
       component="footer"
       sx={{
-        bgcolor: "#E9D5FF",
+        position: "relative",
+        overflow: "hidden",
+        background:
+          "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 50%, #F5EDFF 100%)",
         color: PRIMARY,
-        
+        borderTop: "1px solid #E9D5FF",
       }}
     >
-      <Container
-       
+      {/* Decorative Background */}
+      <Box
         sx={{
-          pt: 3,
-          pb: 1,
+          position: "absolute",
+          width: 250,
+          height: 250,
+          borderRadius: "50%",
+          backgroundColor: "rgba(192,132,252,0.12)",
+          top: -130,
+          right: -70,
+          pointerEvents: "none",
+        }}
+      />
+
+      <Box
+        sx={{
+          position: "absolute",
+          width: 200,
+          height: 200,
+          borderRadius: "50%",
+          backgroundColor: "rgba(255,255,255,0.25)",
+          bottom: -120,
+          left: -70,
+          pointerEvents: "none",
+        }}
+      />
+
+      <Container
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          pt: { xs: 5, md: 2 },
+          pb: 2,
           maxWidth: {
             xs: "85%",
             md: "1200px",
@@ -123,35 +187,39 @@ const Footer = () => {
         }}
       >
         {/* Main Footer Content */}
-        <Grid container spacing={{ xs: 3, md: 3 }}>
+        <Grid container spacing={{ xs: 4, md: 3 }}>
 
           {/* Website Information */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography
               sx={{
                 ...headingStyle,
-                fontSize: "1.1rem",
+                fontSize: "1.25rem",
+                mb: 2,
               }}
             >
               {footer.websiteName}
             </Typography>
 
             <Typography
-              variant="body2"
               sx={{
                 color: SECONDARY,
-                lineHeight: 1.7,
-                mb: 2,
+                fontSize: "0.9rem",
+                lineHeight: 1.9,
+                mb: 2.5,
+                maxWidth: 280,
               }}
             >
               {footer.description}
             </Typography>
 
+            {/* Social Media */}
             <Stack
               sx={{
                 display: "flex",
                 flexDirection: "row",
-                gap: 1.5,
+                alignItems: "center",
+                gap: 1.2,
               }}
             >
               {socialLinks.map(
@@ -163,6 +231,7 @@ const Footer = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.name}
+                      underline="none"
                       sx={socialIconStyle}
                     >
                       {social.icon}
@@ -173,22 +242,17 @@ const Footer = () => {
           </Grid>
 
           {/* Quick Links */}
-          <Grid 
-            size={{
-              xs: 12, 
-              sm: 6, 
-              md: 3 
-            }}
+          <Grid
+            size={{ xs: 12, sm: 6, md: 3 }}
             sx={{
-              px:5,
-               display: {
+              px: 5,
+              display: {
                 xs: "none",
                 md: "block",
               },
             }}
           >
-
-              <Typography sx={headingStyle}>
+            <Typography sx={headingStyle}>
               Quick Links
             </Typography>
 
@@ -196,7 +260,7 @@ const Footer = () => {
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 1,
+                gap: 1.5,
               }}
             >
               {footer.quickLinks?.map((item, index) => (
@@ -211,23 +275,18 @@ const Footer = () => {
                 </Link>
               ))}
             </Stack>
-
-            
           </Grid>
 
           {/* Services */}
-          <Grid 
-          size={{ xs: 12,
-           sm: 6, 
-           md: 3 
-           }}
-           sx={{
-             display: {
-              xs: "none",
-              md: "block",
-            },
-           }}
-           >
+          <Grid
+            size={{ xs: 12, sm: 6, md: 3 }}
+            sx={{
+              display: {
+                xs: "none",
+                md: "block",
+              },
+            }}
+          >
             <Typography sx={headingStyle}>
               Our Services
             </Typography>
@@ -236,7 +295,7 @@ const Footer = () => {
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 1,
+                gap: 1.5,
               }}
             >
               {footer.services?.map((item, index) => (
@@ -263,8 +322,7 @@ const Footer = () => {
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 1.5,
-               
+                gap: 1,
               }}
             >
               {footer.email && (
@@ -272,20 +330,21 @@ const Footer = () => {
                   sx={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 1,
+                    gap: 1.5,
                   }}
                 >
-                  <Email
-                    sx={{
-                      color: ICON_COLOR,
-                      fontSize: "1.2rem",
-                    }}
-                  />
+                  <Box sx={contactIconStyle}>
+                    <Email sx={{ fontSize: "1.15rem" }} />
+                  </Box>
 
                   <Link
                     href={`mailto:${footer.email}`}
                     underline="none"
-                    sx={footerLinkStyle}
+                    sx={{
+                      ...footerLinkStyle,
+                      fontSize: "0.85rem",
+                      overflowWrap: "anywhere",
+                    }}
                   >
                     {footer.email}
                   </Link>
@@ -297,20 +356,20 @@ const Footer = () => {
                   sx={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 1,
+                    gap: 1.5,
                   }}
                 >
-                  <Phone
-                    sx={{
-                      color: ICON_COLOR,
-                      fontSize: "1.2rem",
-                    }}
-                  />
+                  <Box sx={contactIconStyle}>
+                    <Phone sx={{ fontSize: "1.15rem" }} />
+                  </Box>
 
                   <Link
                     href={`tel:${footer.phone}`}
                     underline="none"
-                    sx={footerLinkStyle}
+                    sx={{
+                      ...footerLinkStyle,
+                      fontSize: "0.85rem",
+                    }}
                   >
                     {footer.phone}
                   </Link>
@@ -322,21 +381,19 @@ const Footer = () => {
                   sx={{
                     display: "flex",
                     alignItems: "flex-start",
-                    gap: 1,
+                    gap: 1.5,
                   }}
                 >
-                  <LocationOn
-                    sx={{
-                      color: ICON_COLOR,
-                      fontSize: "1.2rem",
-                    }}
-                  />
+                  <Box sx={contactIconStyle}>
+                    <LocationOn sx={{ fontSize: "1.15rem" }} />
+                  </Box>
 
                   <Typography
-                    variant="body2"
                     sx={{
                       color: SECONDARY,
-                      lineHeight: 1.6,
+                      fontSize: "0.85rem",
+                      lineHeight: 1.8,
+                      pt: 0.5,
                     }}
                   >
                     {footer.address}
@@ -347,14 +404,16 @@ const Footer = () => {
           </Grid>
         </Grid>
 
-        {/* Footer Bottom */}
+        {/* Footer Divider */}
         <Divider
           sx={{
-            my: 2,
+            my: 1,
             borderColor: BORDER_COLOR,
+            opacity: 0.8,
           }}
         />
 
+        {/* Footer Bottom */}
         <Box
           sx={{
             display: "grid",
@@ -363,15 +422,16 @@ const Footer = () => {
               md: "1fr auto 1fr",
             },
             alignItems: "center",
-            gap: 2,
+            gap: 2.5,
             pb: 1,
           }}
         >
-          {/* Copyright - Left */}
+          {/* Copyright */}
           <Typography
             sx={{
               color: ICON_COLOR,
               fontSize: "0.8rem",
+              fontWeight: 500,
               textAlign: {
                 xs: "center",
                 md: "left",
@@ -381,7 +441,7 @@ const Footer = () => {
             {footer.copyrightText}
           </Typography>
 
-          {/* Privacy and Terms - Center */}
+          {/* Privacy and Terms */}
           <Box
             sx={{
               display: "flex",
@@ -389,34 +449,51 @@ const Footer = () => {
               justifyContent: "center",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: 2,
+              gap: 2.5,
             }}
           >
             <Link
               component={RouterLink}
               to={footer.privacyPolicyLink || "/privacy-policy"}
               underline="none"
-              sx={footerLinkStyle}
+              sx={{
+                ...footerLinkStyle,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
             >
               Privacy Policy
             </Link>
+
+            <Box
+              sx={{
+                width: 4,
+                height: 4,
+                borderRadius: "50%",
+                backgroundColor: "#C084FC",
+              }}
+            />
 
             <Link
               component={RouterLink}
               to={footer.termsLink || "/terms-and-conditions"}
               underline="none"
-              sx={footerLinkStyle}
+              sx={{
+                ...footerLinkStyle,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
             >
               Terms & Conditions
             </Link>
           </Box>
 
-          {/* Tagline - Right */}
+          {/* Tagline */}
           <Typography
             sx={{
               color: ICON_COLOR,
               fontSize: "0.8rem",
-              fontWeight: 500,
+              fontWeight: 600,
               textAlign: {
                 xs: "center",
                 md: "right",

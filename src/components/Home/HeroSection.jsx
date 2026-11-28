@@ -1,25 +1,32 @@
+
 import { useEffect, useState } from "react";
+
 import {
   Box,
   Button,
   Container,
   Grid,
   Typography,
+  CircularProgress,
 } from "@mui/material";
 
-import getHeroService from "../../services/heroService.js";
+import {
+  ArrowForward,
+  AutoAwesome,
+} from "@mui/icons-material";
+
 import { Link } from "react-router-dom";
 
+import getHeroService from "../../services/heroService.js";
 
-const HeroSection=()=>{
-    const [hero, setHero] = useState([]);
-    const [loadingHero, setLoadingHero] = useState(true);
-    useEffect(() => {
-   
-     const fetchHero = async () => {
+const HeroSection = () => {
+  const [hero, setHero] = useState([]);
+  const [loadingHero, setLoadingHero] = useState(true);
+
+  useEffect(() => {
+    const fetchHero = async () => {
       try {
         const data = await getHeroService();
-
         setHero(data.herosection || data.data || []);
       } catch (error) {
         console.error("Error fetching HeroSection:", error);
@@ -29,207 +36,309 @@ const HeroSection=()=>{
     };
 
     fetchHero();
-
   }, []);
 
-    return (
-    <Box>
-      {/* Hero Section */}
-      <Box
-        sx={{
-           background: "#F5F3FF",
-          py: { xs: 5, sm: 9, md: 5 },
-          px: { xs: 2, sm: 3, md: 5 },
-        }}
-      >
-          <Container
-          maxWidth="lg"
+  const getImageUrl = (image) => {
+    if (!image) return "";
+
+    const formattedImage = image.replace(/\\/g, "/");
+
+    return `http://localhost:5000/${formattedImage}`;
+  };
+
+  return (
+    <Box
+      sx={{
+        bgcolor: "#FAF7FF",
+        py: { xs: 4, sm: 6, md: 7 },
+        px: { xs: 2, sm: 3 },
+        overflow: "hidden",
+      }}
+    >
+      <Container maxWidth="lg">
+        {/* HERO CONTAINER */}
+        <Box
           sx={{
-            background:
-              "linear-gradient(145deg, #F5EDFF 0%, #E9D5FF 50%, #F8F3FF 100%)",
-            py: { xs: 4, md: 6 },
-            px: { xs: 2, sm: 3, md: 5 },
-
-            borderRadius: { xs: 3, md: 5 },
-
-            border: "1px solid rgba(168, 85, 247, 0.18)",
-
-            boxShadow: `
-              0 20px 50px rgba(88, 28, 135, 0.10),
-              0 6px 18px rgba(168, 85, 247, 0.08),
-              inset 0 1px 0 rgba(255, 255, 255, 0.7)
-            `,
-
             position: "relative",
             overflow: "hidden",
-
+            borderRadius: { xs: 3, md: 5 },
+            background:
+              "linear-gradient(125deg, #F5EDFF 0%, #E9D5FF 48%, #F8F3FF 100%)",
+            border: "1px solid rgba(168, 85, 247, 0.18)",
+            boxShadow: "0 18px 50px rgba(88, 28, 135, 0.09)",
+            px: { xs: 2.5, sm: 4, md: 6 },
+            py: { xs: 4, sm: 5, md: 6 },
             "&::before": {
               content: '""',
               position: "absolute",
-              top: -80,
-              right: -60,
+              width: 300,
+              height: 300,
+              borderRadius: "50%",
+              bgcolor: "rgba(255,255,255,0.28)",
+              top: -170,
+              right: -80,
+              pointerEvents: "none",
+            },
+            "&::after": {
+              content: '""',
+              position: "absolute",
               width: 220,
               height: 220,
               borderRadius: "50%",
-              background: "rgba(255,255,255,0.25)",
-              filter: "blur(2px)",
+              bgcolor: "rgba(192,132,252,0.12)",
+              bottom: -130,
+              left: "35%",
               pointerEvents: "none",
             },
-
-            transition: "all 0.3s ease",
           }}
         >
-          <Box
-            sx={{
-              maxWidth: "100%",
-               
-            }}
-          >
-             {loadingHero && (
-            <Typography
+          {loadingHero ? (
+            <Box
               sx={{
-                textAlign: "center",
-                color: "#6B21A8",
+                minHeight: 350,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 2,
               }}
             >
-              Loading Heroservices...
-            </Typography>
-          )}
-
-          
-          {!loadingHero && hero.length === 0 && (
-            <Typography
+              <CircularProgress sx={{ color: "#9333EA" }} />
+              <Typography sx={{ color: "#6B21A8", fontWeight: 600 }}>
+                Loading hero section...
+              </Typography>
+            </Box>
+          ) : hero.length === 0 ? (
+            <Box
               sx={{
-                textAlign: "center",
-                color: "#6B21A8",
+                minHeight: 250,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              No Heroservices available.
-            </Typography>
-          )}
-
-           {!loadingHero && hero.length > 0 &&
-
-            hero.map((item)=>(
-              <Box key={item._id}>
-
-               <Grid container spacing={5} >
-                  <Grid 
-                  size={{xs:12,md:6}}
+              <Typography
+                sx={{
+                  color: "#6B21A8",
+                  fontWeight: 600,
+                  textAlign: "center",
+                }}
+              >
+                No hero content available.
+              </Typography>
+            </Box>
+          ) : (
+            hero.map((item) => (
+              <Grid
+                container
+                spacing={{ xs: 4, md: 5 }}
+                key={item._id}
+                sx={{ 
+                  position: "relative",
+                   zIndex: 1,
+                   display:"flex",
+                    alignItems:"center",
+                }}
+              >
+                {/* LEFT CONTENT */}
+                <Grid
+                  size={{ xs: 12, md: 6 }}
                   sx={{
                     order: { xs: 2, md: 1 },
-                    
                   }}
-                  >
-                    <Typography
-                    variant="h1"
-                    sx={{
-                      color: "#3B0764",
-                      fontWeight: 700,
-                      fontSize: {
-                        xs: "2.2rem",
-                        sm: "3rem",
-                        md: "4rem",
-                      },
-                      lineHeight: 1.15,
-                      fontFamily: "var(--heading)",
-                    }}
-                  >
-                    {item.title}
-                  </Typography>
+                >
+                  <Box sx={{ maxWidth: 570 }}>
+                    {/* SMALL LABEL */}
+                    <Box
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 1,
+                        bgcolor: "rgba(147, 51, 234, 0.10)",
+                        border: "1px solid rgba(147, 51, 234, 0.15)",
+                        borderRadius: 10,
+                        px: 2,
+                        py: 0.8,
+                        mb: 2.5,
+                      }}
+                    >
+                      <AutoAwesome
+                        sx={{
+                          color: "#9333EA",
+                          fontSize: 17,
+                        }}
+                      />
 
+                      <Typography
+                        sx={{
+                          color: "#7E22CE",
+                          fontSize: "0.76rem",
+                          fontWeight: 800,
+                          letterSpacing: 1,
+                        }}
+                      >
+                        QUALITY WORK. ON TIME.
+                      </Typography>
+                    </Box>
+
+                    {/* TITLE */}
+                    <Typography
+                      variant="h1"
+                      sx={{
+                        color: "#3B0764",
+                        fontWeight: 800,
+                        fontSize: {
+                          xs: "2.15rem",
+                          sm: "2.8rem",
+                          md: "3.4rem",
+                          lg: "3.8rem",
+                        },
+                        lineHeight: 1.16,
+                        letterSpacing: "-1.5px",
+                        fontFamily: "var(--heading)",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {item.title}
+                    </Typography>
+
+                    {/* DESCRIPTION */}
                     <Typography
                       sx={{
-                        color: "#9333EA",
+                        color: "#6B21A8",
                         fontSize: {
-                          xs: "1rem",
-                          sm: "1.05rem",
-                          md: "1.15rem",
+                          xs: "0.95rem",
+                          sm: "1.02rem",
+                          md: "1.08rem",
                         },
-                        mt:4,
-                        lineHeight: 1.7,
+                        mt: 2.5,
+                        lineHeight: 1.9,
+                        maxWidth: 520,
                         fontFamily: "var(--sans)",
+                        whiteSpace: "pre-line",
                       }}
                     >
                       {item.description}
                     </Typography>
 
+                    {/* CTA BUTTON */}
                     <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: { xs: "center", md: "flex-start" },
-                    }}
-                    >
-                      <Button
-                      component={Link}
-                      to={item.buttonLink || "/dashboard"}
-                      variant="contained"
                       sx={{
-                      backgroundColor: "#A855F7",
-                      color: "#fff",
-                      px: 3,
-                      py: 1.2,
-                      borderRadius: 1,
-                      boxShadow: "none",
-                      mt:5,
-                      "&:hover": {
-                      backgroundColor: "#9333EA",
-                      boxShadow: "none",
-                      },
+                        display: "flex",
+                        justifyContent: {
+                          xs: "center",
+                          md: "flex-start",
+                        },
+                        mt: 4,
                       }}
                     >
-                      {item.buttonText}
-                    </Button>
-                    </Box>
-                  </Grid>
-
-                  <Grid 
-                  size={{
-                    xs:12,
-                    md:6
-                    }}
-                    sx={{
-                      order: { xs: 1, md: 2 },
-                    }}
-                  >
-      
-                      <Box
-                        component="img"
-                        src={`http://localhost:5000/${item.heroImage.replace(
-                          /\\/g,
-                          "/"
-                        )}`}
-                        alt={item.title}
+                      <Button
+                        component={Link}
+                        to={item.buttonLink || "/dashboard"}
+                        variant="contained"
+                        endIcon={<ArrowForward />}
                         sx={{
-                          width: "100%",
-                           height: { xs: 300, sm: 400, md: 470 },
-                          objectFit: "cover",
-                          borderRadius: 3,
-                         display: {
-                          xs: "none",
-                          md: "block",
-                        },
+                          bgcolor: "#9333EA",
+                          color: "#FFFFFF",
+                          px: 3.5,
+                          py: 1.5,
+                          borderRadius: 2.5,
+                          textTransform: "none",
+                          fontWeight: 700,
+                          fontSize: "0.95rem",
+                          boxShadow:
+                            "0 8px 20px rgba(147, 51, 234, 0.22)",
+                          transition: "all 0.25s ease",
+
+                          "&:hover": {
+                            bgcolor: "#7E22CE",
+                            transform: "translateY(-3px)",
+                            boxShadow:
+                              "0 12px 25px rgba(147, 51, 234, 0.30)",
+                          },
+
+                          "& .MuiButton-endIcon": {
+                            transition: "transform 0.25s ease",
+                          },
+
+                          "&:hover .MuiButton-endIcon": {
+                            transform: "translateX(4px)",
+                          },
+                        }}
+                      >
+                        {item.buttonText || "Get Started"}
+                      </Button>
+                    </Box>
+                  </Box>
+                </Grid>
+
+                {/* RIGHT IMAGE */}
+                <Grid
+                  size={{ xs: 12, md: 6 }}
+                  sx={{
+                    order: { xs: 1, md: 2 },
+                  }}
+                >
+                  {item.heroImage && (
+                    <Box
+                      sx={{
+                        position: "relative",
+                        maxWidth: 540,
+                        mx: "auto",
+                        p: { xs: 0, sm: 1.5 },
+                      }}
+                    >
+                      {/* Image decoration */}
+                      <Box
+                        sx={{
+                          position: "absolute",
+                          width: "75%",
+                          height: "80%",
+                          top: 0,
+                          right: 0,
+                          bgcolor: "rgba(168,85,247,0.18)",
+                          borderRadius: 5,
+                          transform: "rotate(4deg)",
                         }}
                       />
-                  
-                  </Grid>
-               </Grid>
-              
-              
-              </Box>
-             
-            ))}
 
-           
-           
-          </Box>
-        </Container>
-      </Box>
+                      <Box
+                        component="img"
+                        src={getImageUrl(item.heroImage)}
+                        alt={item.title || "Hero image"}
+                        sx={{
+                          position: "relative",
+                          zIndex: 1,
+                          width: "100%",
+                          height: {
+                            xs: 230,
+                            sm: 340,
+                            md: 390,
+                            lg: 420,
+                          },
+                          objectFit: "cover",
+                          display: "block",
+                          borderRadius: { xs: 3, md: 4 },
+                          border: "5px solid rgba(255,255,255,0.9)",
+                          boxShadow:
+                            "0 18px 40px rgba(88, 28, 135, 0.18)",
+                          transition: "transform 0.35s ease",
 
+                          "&:hover": {
+                            transform: "scale(1.02)",
+                          },
+                        }}
+                      />
+                    </Box>
+                  )}
+                </Grid>
+              </Grid>
+            ))
+          )}
+        </Box>
+      </Container>
     </Box>
   );
-      
-
 };
 
 export default HeroSection;

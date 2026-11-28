@@ -1,22 +1,23 @@
+
 import { useEffect, useState } from "react";
 
 import {
-Box,
-Container,
-Grid,
-Typography,
-Card,
-CardContent,
-CardMedia,
-IconButton,
-Skeleton,
-Button,
-Dialog,
-DialogTitle,
-DialogContent,
-DialogActions,
-Avatar,
-Fade,
+  Box,
+  Container,
+  Grid,
+  Typography,
+  Card,
+  CardContent,
+  CardMedia,
+  IconButton,
+  Skeleton,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Avatar,
+  Fade,
 } from "@mui/material";
 
 import {
@@ -24,591 +25,879 @@ import {
   LinkedIn,
   Twitter,
   Instagram,
+  Groups,
+  ArrowForward,
+  Close,
+  AutoAwesome,
 } from "@mui/icons-material";
 
 import getTeam from "../services/teamService";
 import { IMAGE_BASE_URL } from "../services/api";
 
-const Team=()=>{
-    const[team,setTeam]=useState([]);
-    const[loading,setLoading]=useState(true);
-    const[error,setError]=useState("");
+const PRIMARY = "#581C87";
+const SECONDARY = "#9333EA";
+const ACCENT = "#A855F7";
+const PAGE_BG = "#FAF5FF";
+const LIGHT_PURPLE = "#EDE9FE";
+const BORDER = "#DDD6FE";
+const TEXT = "#6B6375";
 
-    const [selectedMember, setSelectedMember] = useState(null);
-    const [openDialog, setOpenDialog] = useState(false);
+const Team = () => {
+  const [team, setTeam] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    useEffect(()=>{
-        const fetchTeam=async()=>{
-            try {
-                const data=await getTeam();
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [openDialog, setOpenDialog] = useState(false);
 
-                if(data.success){
-                    setTeam(data.getteam);
-                }
-            } catch  {
-                setError("Unable to load team members");
-            }finally{
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    const fetchTeam = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-        fetchTeam()
-    },[])
+        const data = await getTeam();
 
-    return(
-        <Box
-        sx={{
-            background:"#FAF7FF",
-            minHeight:"100vh",
-        }}
+        if (data.success) {
+          setTeam(Array.isArray(data.getteam) ? data.getteam : []);
+        } else {
+          setError("Unable to load team members");
+        }
+      } catch {
+        setError("Unable to load team members");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTeam();
+  }, []);
+
+  const getImageUrl = (image) => {
+    if (!image) return "/placeholder-team.jpg";
+
+    return `${IMAGE_BASE_URL}/${image.replace(/\\/g, "/")}`;
+  };
+
+  const openMemberDetails = (member) => {
+    setSelectedMember(member);
+    setOpenDialog(true);
+  };
+
+  const closeMemberDetails = () => {
+    setOpenDialog(false);
+  };
+
+  const socialLinks = (member) => (
+    <>
+      {member.facebook && (
+        <IconButton
+          component="a"
+          href={member.facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook"
+          onClick={(event) => event.stopPropagation()}
+          sx={{
+            color: "#A855F7",
+            backgroundColor: "#F3E8FF",
+            transition: "all 0.3s ease",
+            "&:hover": {
+              color: "#FFFFFF",
+              backgroundColor: "#1877F2",
+              transform: "translateY(-4px)",
+            },
+          }}
         >
-           {/* Hero Section */}
-            <Box
+          <Facebook />
+        </IconButton>
+      )}
+
+      {member.linkedin && (
+        <IconButton
+          component="a"
+          href={member.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn"
+          onClick={(event) => event.stopPropagation()}
+          sx={{
+            color: "#A855F7",
+            backgroundColor: "#F3E8FF",
+            transition: "all 0.3s ease",
+            "&:hover": {
+              color: "#FFFFFF",
+              backgroundColor: "#0A66C2",
+              transform: "translateY(-4px)",
+            },
+          }}
+        >
+          <LinkedIn />
+        </IconButton>
+      )}
+
+      {member.twitter && (
+        <IconButton
+          component="a"
+          href={member.twitter}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Twitter"
+          onClick={(event) => event.stopPropagation()}
+          sx={{
+            color: "#A855F7",
+            backgroundColor: "#F3E8FF",
+            transition: "all 0.3s ease",
+            "&:hover": {
+              color: "#FFFFFF",
+              backgroundColor: "#1DA1F2",
+              transform: "translateY(-4px)",
+            },
+          }}
+        >
+          <Twitter />
+        </IconButton>
+      )}
+
+      {member.instagram && (
+        <IconButton
+          component="a"
+          href={member.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+          onClick={(event) => event.stopPropagation()}
+          sx={{
+            color: "#A855F7",
+            backgroundColor: "#F3E8FF",
+            transition: "all 0.3s ease",
+            "&:hover": {
+              color: "#FFFFFF",
+              background:
+                "linear-gradient(45deg, #FCAF45, #DD2A7B, #8134AF)",
+              transform: "translateY(-4px)",
+            },
+          }}
+        >
+          <Instagram />
+        </IconButton>
+      )}
+    </>
+  );
+
+  return (
+    <Box
+      sx={{
+        backgroundColor: PAGE_BG,
+        minHeight: "100vh",
+        overflow: "hidden",
+      }}
+    >
+      {/* Hero Section */}
+      <Box
+        sx={{
+          position: "relative",
+          overflow: "hidden",
+          background:
+            "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 45%, #C084FC 100%)",
+          py: { xs: 8, sm: 10, md: 12 },
+        }}
+      >
+        {/* Decorative Circles */}
+        <Box
+          sx={{
+            position: "absolute",
+            width: { xs: 180, md: 300 },
+            height: { xs: 180, md: 300 },
+            borderRadius: "50%",
+            backgroundColor: "rgba(255,255,255,0.20)",
+            top: -100,
+            left: -70,
+          }}
+        />
+
+        <Box
+          sx={{
+            position: "absolute",
+            width: { xs: 200, md: 350 },
+            height: { xs: 200, md: 350 },
+            borderRadius: "50%",
+            backgroundColor: "rgba(147,51,234,0.10)",
+            bottom: -180,
+            right: -70,
+          }}
+        />
+
+        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
+          <Box
             sx={{
-                background:"linear-gradient(135deg, #E9D5FF, #C084FC)",
-                py: { xs: 7, md: 10 },
-                textAlign: "center",
+              maxWidth: 800,
+              mx: "auto",
+              textAlign: "center",
             }}
+          >
+            <Box
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 1,
+                px: 2.5,
+                py: 1,
+                borderRadius: 10,
+                backgroundColor: "rgba(255,255,255,0.65)",
+                border: "1px solid rgba(255,255,255,0.8)",
+                mb: 3,
+              }}
             >
-                <Container maxWidth="lg">
-                      <Typography
-                        sx={{
-                            color: "#9333EA",
-                            fontWeight: 700,
-                            letterSpacing: 2,
-                            mb: 2,
-                            textAlign: "center",
-                        }}
-                        >
-                           OUR TEAM
-                        </Typography>
+              <Groups sx={{ color: SECONDARY, fontSize: 19 }} />
 
-                        <Typography
-                        variant="h2"
-                        sx={{
-                            color: "#581C87",
-                            fontWeight: 800,
-                            fontSize: { xs: "2rem", md: "3.2rem" },
-                            mb: 2,
-                        }}
-                        >
-                           Meet Our Expert Team
-                        </Typography>
-
-                        <Typography
-                        sx={{
-                            color: "#6B6375",
-                            maxWidth: "650px",
-                            mx: "auto",
-                            lineHeight: 1.8,
-                            fontSize: { xs: "0.95rem", md: "1.05rem" },
-                        }}
-                        >
-                            Meet the dedicated professionals behind our assignment
-                            writing website. Our team works together to deliver
-                            quality academic support and reliable service.
-                        </Typography>
-                </Container>
+              <Typography
+                sx={{
+                  color: SECONDARY,
+                  fontSize: "0.78rem",
+                  fontWeight: 800,
+                  letterSpacing: 2,
+                }}
+              >
+                OUR TEAM
+              </Typography>
             </Box>
 
-            {/* Team Members Section */}
-             <Box 
-             sx={{ 
-                py: { xs: 6, md: 9 } 
-             }}
-             >
-                <Container maxWidth="lg">
-                    <Typography
+            <Typography
+              variant="h2"
+              sx={{
+                color: PRIMARY,
+                fontWeight: 800,
+                fontSize: {
+                  xs: "2.2rem",
+                  sm: "2.8rem",
+                  md: "3.6rem",
+                },
+                lineHeight: 1.2,
+                mb: 2.5,
+              }}
+            >
+              Meet Our Expert Team
+            </Typography>
+
+            <Typography
+              sx={{
+                color: "#685477",
+                maxWidth: 680,
+                mx: "auto",
+                fontSize: { xs: "0.95rem", md: "1.08rem" },
+                lineHeight: 1.9,
+              }}
+            >
+              Meet the dedicated professionals behind our assignment
+              writing website. Our team works together to deliver
+              quality academic support and reliable service.
+            </Typography>
+
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                mt: 4,
+              }}
+            >
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 1,
+                  px: 3,
+                  py: 1.4,
+                  borderRadius: 3,
+                  backgroundColor: "rgba(255,255,255,0.45)",
+                  border: "1px solid rgba(255,255,255,0.7)",
+                }}
+              >
+                <AutoAwesome sx={{ color: PRIMARY, fontSize: 19 }} />
+
+                <Typography
+                  sx={{
+                    color: PRIMARY,
+                    fontWeight: 700,
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  Dedicated to Quality & Excellence
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* Team Members Section */}
+      <Box
+        sx={{
+          py: { xs: 7, md: 11 },
+        }}
+      >
+        <Container maxWidth="lg">
+          {/* Section Heading */}
+          <Box
+            sx={{
+              textAlign: "center",
+              maxWidth: 720,
+              mx: "auto",
+              mb: { xs: 4, md: 6 },
+            }}
+          >
+            <Typography
+              sx={{
+                color: SECONDARY,
+                fontWeight: 800,
+                letterSpacing: 2,
+                fontSize: "0.8rem",
+                mb: 1.5,
+              }}
+            >
+              THE PEOPLE BEHIND OUR SUCCESS
+            </Typography>
+
+            <Typography
+              variant="h3"
+              sx={{
+                color: PRIMARY,
+                fontWeight: 800,
+                fontSize: { xs: "1.8rem", sm: "2.2rem", md: "2.7rem" },
+                mb: 2,
+              }}
+            >
+              The People Who Make It Happen
+            </Typography>
+
+            <Typography
+              sx={{
+                color: TEXT,
+                fontSize: { xs: "0.9rem", md: "1rem" },
+                lineHeight: 1.9,
+              }}
+            >
+              Our talented professionals bring knowledge, dedication,
+              and experience to provide excellent academic support
+              and a reliable experience for every student.
+            </Typography>
+
+            <Box
+              sx={{
+                width: 75,
+                height: 5,
+                borderRadius: 5,
+                background:
+                  "linear-gradient(90deg, #A855F7, #D8B4FE)",
+                mx: "auto",
+                mt: 3,
+              }}
+            />
+          </Box>
+
+          {/* Loading Skeleton */}
+          {loading ? (
+            <Grid container spacing={3}>
+              {[1, 2, 3].map((item) => (
+                <Grid key={item} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Card
                     sx={{
-                        textAlign: "center",
-                        color: "#9333EA",
-                        fontWeight: 700,
-                        letterSpacing: 2,
-                        mb: 1,
+                      borderRadius: 4,
+                      overflow: "hidden",
+                      backgroundColor: "#FFFFFF",
+                      border: `1px solid ${BORDER}`,
                     }}
-                    >
-                       OUR PROFESSIONALS
-                    </Typography>
+                  >
+                    <Skeleton
+                      variant="rectangular"
+                      height={280}
+                      animation="wave"
+                    />
 
-                     <Typography
-                    variant="h3"
+                    <CardContent sx={{ p: 3, textAlign: "center" }}>
+                      <Skeleton
+                        variant="text"
+                        width="65%"
+                        height={35}
+                        sx={{ mx: "auto" }}
+                      />
+
+                      <Skeleton
+                        variant="text"
+                        width="45%"
+                        height={25}
+                        sx={{ mx: "auto", mb: 2 }}
+                      />
+
+                      <Skeleton
+                        variant="text"
+                        width="90%"
+                        height={22}
+                        sx={{ mx: "auto" }}
+                      />
+
+                      <Skeleton
+                        variant="text"
+                        width="75%"
+                        height={22}
+                        sx={{ mx: "auto" }}
+                      />
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          ) : error ? (
+            /* Error State */
+            <Box
+              sx={{
+                textAlign: "center",
+                py: 7,
+                px: 2,
+                backgroundColor: "#FFFFFF",
+                border: `1px solid ${BORDER}`,
+                borderRadius: 4,
+              }}
+            >
+              <Typography
+                sx={{
+                  color: PRIMARY,
+                  fontWeight: 800,
+                  fontSize: "1.2rem",
+                  mb: 1,
+                }}
+              >
+                Oops! Something went wrong.
+              </Typography>
+
+              <Typography sx={{ color: TEXT, mb: 3 }}>
+                {error}
+              </Typography>
+
+              <Button
+                variant="contained"
+                onClick={() => window.location.reload()}
+                sx={{
+                  px: 3,
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  backgroundColor: ACCENT,
+                  fontWeight: 700,
+                  textTransform: "none",
+                  "&:hover": {
+                    backgroundColor: SECONDARY,
+                  },
+                }}
+              >
+                Try Again
+              </Button>
+            </Box>
+          ) : team.length === 0 ? (
+            /* Empty State */
+            <Box
+              sx={{
+                textAlign: "center",
+                py: 7,
+                px: 2,
+                borderRadius: 4,
+                backgroundColor: "#FFFFFF",
+                border: `1px solid ${BORDER}`,
+              }}
+            >
+              <Groups
+                sx={{
+                  fontSize: 55,
+                  color: "#C084FC",
+                  mb: 1,
+                }}
+              />
+
+              <Typography
+                sx={{
+                  color: PRIMARY,
+                  fontWeight: 700,
+                  fontSize: "1.15rem",
+                  mb: 1,
+                }}
+              >
+                Our Team Is Growing!
+              </Typography>
+
+              <Typography sx={{ color: TEXT }}>
+                No team members are available at the moment.
+              </Typography>
+            </Box>
+          ) : (
+            /* Team Cards */
+            <Grid container spacing={{ xs: 2.5, md: 3.5 }}>
+              {team.map((member) => (
+                <Grid
+                  key={member._id}
+                  size={{ xs: 12, sm: 6, md: 4 }}
+                >
+                  <Card
+                    onClick={() => openMemberDetails(member)}
                     sx={{
-                        textAlign: "center",
-                        color: "#581C87",
-                        fontWeight: 800,
-                        fontSize: { xs: "1.8rem", md: "2.5rem" },
-                        mb: 2,
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      borderRadius: 4,
+                      overflow: "hidden",
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #F0E7FA",
+                      boxShadow: "0 5px 25px rgba(88,28,135,0.06)",
+                      cursor: "pointer",
+                      transition: "all 0.35s ease",
+                      "&:hover": {
+                        transform: "translateY(-9px)",
+                        borderColor: "#D8B4FE",
+                        boxShadow:
+                          "0 18px 40px rgba(88,28,135,0.14)",
+                      },
                     }}
-                    >
-                      The People Behind Our Success
-                    </Typography>
-
-                    <Typography
-                    sx={{
-                        textAlign: "center",
-                        color: "#6B6375",
-                        maxWidth: "650px",
-                        mx: "auto",
-                        mb: 5,
-                        lineHeight: 1.8,
-                    }}
-                    >
-                        Our dedicated team is committed to providing
-                        quality academic support and excellent service.
-                    </Typography>
-
-                    
-                      
-                    {loading ? (
-                    <Grid container spacing={3}>
-                        {[1, 2, 3].map((item) => (
-                        <Grid key={item} size={{ xs: 12, sm: 6, md: 4 }}>
-                            <Card
-                            sx={{
-                                borderRadius: 3,
-                                overflow: "hidden",
-                                backgroundColor: "#FFFFFF",
-                            }}
-                            >
-                            <Skeleton
-                                variant="rectangular"
-                                height={260}
-                                animation="wave"
-                            />
-
-                            <CardContent sx={{ p: 3, textAlign: "center" }}>
-                                <Skeleton
-                                variant="text"
-                                width="60%"
-                                height={32}
-                                sx={{ mx: "auto", mb: 1 }}
-                                />
-
-                                <Skeleton
-                                variant="text"
-                                width="45%"
-                                height={24}
-                                sx={{ mx: "auto", mb: 2 }}
-                                />
-
-                                <Skeleton
-                                variant="text"
-                                width="90%"
-                                height={22}
-                                sx={{ mx: "auto" }}
-                                />
-
-                                <Skeleton
-                                variant="text"
-                                width="75%"
-                                height={22}
-                                sx={{ mx: "auto" }}
-                                />
-                            </CardContent>
-                            </Card>
-                        </Grid>
-                        ))}
-                    </Grid>
-                    // ) : error ? (
-                    //   // Existing error section
-                    // ) : team.length === 0 ? (
-                    //   // Existing empty section
-                    // ) : (
-                    //   // Existing team cards section
-                    // )}
-
-                    ):error ?(
+                  >
+                    {/* Member Image */}
                     <Box
-                        sx={{
-                        textAlign: "center",
-                        py: 5,
-                        }}
-                    >
-                        <Typography
-                        sx={{
-                            color: "#581C87",
-                            fontWeight: 700,
-                            fontSize: "1.1rem",
-                            mb: 1,
-                        }}
-                        >
-                        Oops! Something went wrong.
-                        </Typography>
-
-                        <Typography sx={{ color: "#6B6375", mb: 2 }}>
-                        {error}
-                        </Typography>
-
-                        <Button
-                        variant="contained"
-                        onClick={() => window.location.reload()}
-                        sx={{
-                            backgroundColor: "#A855F7",
-                            "&:hover": {
-                            backgroundColor: "#9333EA",
-                            },
-                        }}
-                        >
-                        Try Again
-                        </Button>
-                    </Box>
-                    ):team.length===0 ? (
-                         <Typography 
-                         sx={{ 
-                            textAlign: "center", 
-                            color: "#6B6375" 
-                         }}
-                         >
-                            No team members available.
-                        </Typography>
-                    ):(
-                    <Grid container spacing={3}>
-                    {team.map((member)=>(
-                    <Grid key={member._id} 
-                    size={{ 
-                    xs: 12,
-                        sm: 6, 
-                        md: 4 
-                    }}
-                    >
-                    <Card
-                     onClick={() => {
-                    setSelectedMember(member);
-                    setOpenDialog(true);
-                    }}
-                    sx={{
-                        height: "100%",
-                        borderRadius: 3,
+                      sx={{
+                        position: "relative",
                         overflow: "hidden",
-                        backgroundColor: "#FFFFFF",
-                        boxShadow: "0 4px 20px rgba(88, 28, 135, 0.08)",
-                        transition: "0.3s",
+                        height: { xs: 250, sm: 260, md: 280 },
+                        backgroundColor: LIGHT_PURPLE,
+                      }}
+                    >
+                      <CardMedia
+                        component="img"
+                        image={getImageUrl(member.image)}
+                        alt={member.name}
+                        sx={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          transition: "transform 0.5s ease",
+                          "&:hover": {
+                            transform: "scale(1.07)",
+                          },
+                        }}
+                      />
+
+                      <Box
+                        sx={{
+                          position: "absolute",
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          height: "35%",
+                          background:
+                            "linear-gradient(to top, rgba(35,10,55,0.28), transparent)",
+                          pointerEvents: "none",
+                        }}
+                      />
+                    </Box>
+
+                    {/* Member Details */}
+                    <CardContent
+                      sx={{
+                        p: 3,
+                        textAlign: "center",
                         display: "flex",
                         flexDirection: "column",
-
-                        "&:hover": {
-                        cursor: "pointer",
-                        transform: "translateY(-8px)",
-                        boxShadow: "0 12px 30px rgba(88, 28, 135, 0.16)",
-                        },
-                        "&:active": {
-                        transform: "scale(0.98)",
-                        },
-                    }}
+                        flexGrow: 1,
+                      }}
                     >
-                            {/* Member Image */}
-                            <CardMedia
-                            component="img"
-                            image={`${IMAGE_BASE_URL}/${member.image.replace(/\\/g, "/")}`}
-                            alt={member.name}
-                            sx={{
-                                height: {
-                                xs: 220,
-                                sm: 240,
-                                md: 260,
-                                },
-                                width: "100%",
-                                objectFit: "cover",
-                                transition: "transform 0.4s ease",
-                                "&:hover": {
-                                transform: "scale(1.06)",
-                                },
-                            }}
-                            />
-                            {/* Member Details */}
-                           <CardContent
-                            sx={{
-                                p: 3,
-                                textAlign: "center",
-                                flexGrow: 1,
-                                display: "flex",
-                                flexDirection: "column",
-                            }}
-                            > 
-                                <Typography
-                                    variant="h6"
-                                    sx={{
-                                        color: "#581C87",
-                                        fontWeight: 700,
-                                        mb: 0.5,
-                                    }}
-                                    >
-                                    {member.name}
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        color: "#9333EA",
-                                        fontWeight: 600,
-                                        fontSize: "0.9rem",
-                                        mb: 2,
-                                    }}
-                                    >
-                                    {member.designation}
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        color: "#6B6375",
-                                        fontSize: "0.9rem",
-                                        lineHeight: 1.8,
-                                        flexGrow: 1,
-                                    }}
-                                    >
-                                    {member.bio}
-                                </Typography>
-
-                                <Box
-                                sx={{
-                                    display: "grid",
-                                    gridAutoFlow: "column",
-                                    justifyContent: "center",
-                                    alignItems: "center",
-                                    gap: 1,
-                                    mt: "auto",
-                                    pt: 2,
-
-                                    "& .MuiIconButton-root": {
-                                    color: "#A855F7",
-                                    cursor: "pointer",
-                                    transition: "all 0.3s ease",
-                                    },
-
-                                    "& .MuiIconButton-root:hover": {
-                                    color: "#7E22CE",
-                                    backgroundColor: "#F3E8FF",
-                                    transform: "scale(1.2)",
-                                    },
-
-                                    "& svg": {
-                                    width: "24px",
-                                    height: "24px",
-                                    display: "block",
-                                    },
-                                }}
-                                >
-                                {member.facebook && (
-                                    <IconButton
-                                    component="a"
-                                    href={member.facebook}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="Facebook"
-                                    >
-                                    <Facebook />
-                                    </IconButton>
-                                )}
-
-                                {member.linkedin && (
-                                    <IconButton
-                                    component="a"
-                                    href={member.linkedin}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="LinkedIn"
-                                    >
-                                    <LinkedIn />
-                                    </IconButton>
-                                )}
-
-                                {member.twitter && (
-                                    <IconButton
-                                    component="a"
-                                    href={member.twitter}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="Twitter"
-                                    >
-                                    <Twitter />
-                                    </IconButton>
-                                )}
-
-                                {member.instagram && (
-                                    <IconButton
-                                    component="a"
-                                    href={member.instagram}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="Instagram"
-                                    >
-                                    <Instagram />
-                                    </IconButton>
-                                )}
-                                </Box>
-
-
-                            </CardContent>
-
-                    </Card>
-                    </Grid>
-                    ))}
-                    </Grid>
-                    )}
-
-                   <Dialog
-                    open={openDialog}
-                    onClose={() => setOpenDialog(false)}
-                    maxWidth="sm"
-                    fullWidth
-                    slots={{
-                    transition: Fade,
-                    }}
-                    slotProps={{
-                        paper: {
-                        sx: {
-                            borderRadius: 4,
-                            backgroundColor: "#FAF7FF",
-                            boxShadow: "0 15px 40px rgba(88, 28, 135, 0.18)",
-                        },
-                        },
-                    }}
-                    >
-                    <DialogTitle
-                    sx={{
-                        background: "linear-gradient(135deg, #E9D5FF, #C084FC)",
-                        color: "#581C87",
-                        fontWeight: 700,
-                        textAlign: "center",
-                        py: 2.5,
-                    }}
-                    >
-                    Team Member Details
-                    </DialogTitle>
-
-                    <DialogContent>
-                        {selectedMember && (
-                        <>
-                            <Avatar
-                            src={
-                                selectedMember.image
-                                ? `${IMAGE_BASE_URL}/${selectedMember.image.replace(/\\/g, "/")}`
-                                : ""
-                            }
-                            alt={selectedMember.name}
-                            sx={{
-                                width: 120,
-                                height: 120,
-                                mx: "auto",
-                                my: 2,
-                                border: "4px solid #E9D5FF",
-                                boxShadow: "0 5px 15px rgba(88, 28, 135, 0.15)",
-                                 transition: "transform 0.4s ease",
-                                "&:hover": {
-                                transform: "scale(1.06)",
-                                },
-                            }}
-                            />
-                            <Typography variant="h5" sx={{color:"#581C87",textAlign:"center"}}>
-                            {selectedMember.name}
-                            </Typography>
-
-                            <Typography sx={{color:"#9333EA",textAlign:"center"}}>
-                            {selectedMember.designation}
-                            </Typography>
-
-                            <Typography sx={{ mt: 2,color:"text.secondary",textAlign:"center" }}>
-                            {selectedMember.bio}
-                            </Typography>
-
-                            <Box
-                            sx={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                gap: 2,
-                                mt: 3,
-
-                                "& .MuiIconButton-root": {
-                                    color: "#A855F7",
-                                    cursor: "pointer",
-                                    transition: "all 0.3s ease",
-                                    },
-
-                                    "& .MuiIconButton-root:hover": {
-                                    color: "#7E22CE",
-                                    backgroundColor: "#F3E8FF",
-                                    transform: "scale(1.2)",
-                                    },
-
-                                    "& svg": {
-                                    width: "24px",
-                                    height: "24px",
-                                    display: "block",
-                                    },
-                            }}
-                            >
-                            {selectedMember.facebook && (
-                                <IconButton
-                                component="a"
-                                href={selectedMember.facebook}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                
-                                >
-                                <Facebook />
-                                </IconButton>
-                            )}
-
-                            {selectedMember.linkedin && (
-                                <IconButton
-                                component="a"
-                                href={selectedMember.linkedin}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                               
-                                >
-                                <LinkedIn />
-                                </IconButton>
-                            )}
-
-                            {selectedMember.twitter && (
-                                <IconButton
-                                component="a"
-                                href={selectedMember.twitter}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                               
-                                >
-                                <Twitter />
-                                </IconButton>
-                            )}
-
-                            {selectedMember.instagram && (
-                                <IconButton
-                                component="a"
-                                href={selectedMember.instagram}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                               
-                                >
-                                <Instagram />
-                                </IconButton>
-                            )}
-                            </Box>
-                        </>
-                        )}
-                    </DialogContent>
-
-                    <DialogActions>
-                        <Button 
-                        onClick={() => setOpenDialog(false)}
+                      <Typography
+                        variant="h6"
                         sx={{
-                            color:"#581C87",
-                            "&:hover":{
-                               background:"#E9D5FF"
-                            }
+                          color: PRIMARY,
+                          fontWeight: 800,
+                          fontSize: "1.2rem",
+                          mb: 0.7,
                         }}
-                        >
-                        Close
-                        </Button>
-                    </DialogActions>
-                    </Dialog>
-                    
-                </Container>
+                      >
+                        {member.name}
+                      </Typography>
 
-             </Box>
-        </Box>
-    )
+                      <Box
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          alignSelf: "center",
+                          px: 2,
+                          py: 0.7,
+                          borderRadius: 5,
+                          backgroundColor: LIGHT_PURPLE,
+                          mb: 2,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            color: SECONDARY,
+                            fontWeight: 700,
+                            fontSize: "0.82rem",
+                          }}
+                        >
+                          {member.designation}
+                        </Typography>
+                      </Box>
+
+                      <Typography
+                        sx={{
+                          color: TEXT,
+                          fontSize: "0.9rem",
+                          lineHeight: 1.85,
+                          display: "-webkit-box",
+                          WebkitLineClamp: 3,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                          mb: 2.5,
+                          flexGrow: 1,
+                        }}
+                      >
+                        {member.bio}
+                      </Typography>
+
+                      {/* Social Media */}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: 1.2,
+                          pt: 2,
+                          borderTop: `1px solid ${BORDER}`,
+                        }}
+                      >
+                        {socialLinks(member)}
+                      </Box>
+
+                      <Button
+                        endIcon={<ArrowForward />}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openMemberDetails(member);
+                        }}
+                        sx={{
+                          color: SECONDARY,
+                          fontWeight: 700,
+                          textTransform: "none",
+                          mt: 1.5,
+                          "&:hover": {
+                            color: PRIMARY,
+                            backgroundColor: LIGHT_PURPLE,
+                          },
+                        }}
+                      >
+                        View Profile
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </Container>
+      </Box>
+
+      {/* Team Member Details Dialog */}
+      <Dialog
+        open={openDialog}
+        onClose={closeMemberDetails}
+        maxWidth="sm"
+        fullWidth
+        slots={{
+          transition: Fade,
+        }}
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 4,
+              overflow: "hidden",
+              backgroundColor: PAGE_BG,
+              border: `1px solid ${BORDER}`,
+              boxShadow: "0 20px 55px rgba(88,28,135,0.18)",
+            },
+          },
+        }}
+      >
+        {/* Dialog Header */}
+        <DialogTitle
+          sx={{
+            background:
+              "linear-gradient(135deg, #E9D5FF, #C084FC)",
+            color: PRIMARY,
+            fontWeight: 800,
+            py: 2.5,
+            position: "relative",
+          }}
+        >
+          Team Member Profile
+
+          <IconButton
+            onClick={closeMemberDetails}
+            sx={{
+              position: "absolute",
+              right: 2,
+              top: 17,
+              color: PRIMARY,
+              "&:hover": {
+                backgroundColor: "rgba(255,255,255,0.45)",
+              },
+            }}
+          >
+            <Close />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, py: 3 }}>
+          {selectedMember && (
+            <>
+              {/* Profile Image */}
+              <Avatar
+                src={getImageUrl(selectedMember.image)}
+                alt={selectedMember.name}
+                sx={{
+                  width: 135,
+                  height: 135,
+                  mx: "auto",
+                  my: 2,
+                  border: "5px solid #FFFFFF",
+                  boxShadow: "0 5px 22px rgba(88,28,135,0.15)",
+                  backgroundColor: LIGHT_PURPLE,
+                }}
+              />
+
+              {/* Name */}
+              <Typography
+                variant="h5"
+                sx={{
+                  color: PRIMARY,
+                  fontWeight: 800,
+                  textAlign: "center",
+                  mb: 1,
+                }}
+              >
+                {selectedMember.name}
+              </Typography>
+
+              {/* Designation */}
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  mb: 2.5,
+                }}
+              >
+                <Box
+                  sx={{
+                    backgroundColor: LIGHT_PURPLE,
+                    px: 2.5,
+                    py: 0.8,
+                    borderRadius: 5,
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      color: SECONDARY,
+                      fontWeight: 700,
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    {selectedMember.designation}
+                  </Typography>
+                </Box>
+              </Box>
+
+              {/* Bio */}
+              <Box
+                sx={{
+                  backgroundColor: "#FFFFFF",
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: 3,
+                  p: 2.5,
+                }}
+              >
+                <Typography
+                  sx={{
+                    color: PRIMARY,
+                    fontWeight: 800,
+                    textAlign: "center",
+                    mb: 1,
+                  }}
+                >
+                  About
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: TEXT,
+                    fontSize: "0.93rem",
+                    lineHeight: 1.9,
+                    textAlign: "center",
+                    whiteSpace: "pre-line",
+                  }}
+                >
+                  {selectedMember.bio}
+                </Typography>
+              </Box>
+
+              {/* Social Links */}
+              <Typography
+                sx={{
+                  color: PRIMARY,
+                  fontWeight: 700,
+                  textAlign: "center",
+                  mt: 3,
+                  mb: 1.5,
+                }}
+              >
+                Connect With Me
+              </Typography>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: 1.5,
+                }}
+              >
+                {socialLinks(selectedMember)}
+              </Box>
+            </>
+          )}
+        </DialogContent>
+
+        <DialogActions
+          sx={{
+            justifyContent: "center",
+            px: 3,
+            pb: 3,
+          }}
+        >
+          <Button
+            onClick={closeMemberDetails}
+            variant="contained"
+            sx={{
+              minWidth: 120,
+              py: 1,
+              borderRadius: 2.5,
+              backgroundColor: ACCENT,
+              fontWeight: 700,
+              textTransform: "none",
+              "&:hover": {
+                backgroundColor: SECONDARY,
+              },
+            }}
+          >
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
 };
 
 export default Team;

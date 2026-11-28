@@ -1,21 +1,39 @@
 
+import { useEffect, useState } from "react";
+
 import {
+  Alert,
   Avatar,
   Box,
   Button,
+  Chip,
+  CircularProgress,
   Divider,
+  IconButton,
   InputAdornment,
   Paper,
+  Snackbar,
   TextField,
   Typography,
-  IconButton,
-  Snackbar,
-  Alert,
-  CircularProgress,
 } from "@mui/material";
 
-import { useEffect, useState } from "react";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
+import {
+  AccountCircle,
+  Badge,
+  CheckCircle,
+  Close,
+  Edit,
+  Email,
+  Lock,
+  LockReset,
+  Phone,
+  Save,
+  Security,
+  Visibility,
+  VisibilityOff,
+  Person,
+  AutoAwesome,
+} from "@mui/icons-material";
 
 import {
   changePassword,
@@ -24,9 +42,12 @@ import {
 } from "../../../../services/userService";
 
 const PRIMARY = "#581C87";
+const PURPLE = "#9333EA";
 const PAGE_BG = "#FAF7FF";
+const LIGHT_PURPLE = "#F3E8FF";
+const BORDER = "#E9D5FF";
+const MUTED = "#806B91";
 
-// Dynamic Account Type
 const getRoleLabel = (role) => {
   const roleLabels = {
     student: "Student Account",
@@ -52,7 +73,6 @@ const Profile = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Passwords hidden by default
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -64,6 +84,14 @@ const Profile = () => {
     message: "",
     severity: "success",
   });
+
+  const showMessage = (message, severity = "success") => {
+    setSnackbar({
+      open: true,
+      message,
+      severity,
+    });
+  };
 
   // Fetch Profile
   useEffect(() => {
@@ -77,15 +105,13 @@ const Profile = () => {
         setProfile(data.user);
         setName(data.user.name || "");
         setContact(data.user.contact || "");
-
       } catch (error) {
         console.error("Profile fetch error:", error);
 
         setError(
           error.response?.data?.message ||
-          "Unable to load profile details"
+            "Unable to load profile details"
         );
-
       } finally {
         setLoading(false);
       }
@@ -96,72 +122,87 @@ const Profile = () => {
 
   // Profile Update
   const handleSubmit = async () => {
+    if (!name.trim()) {
+      showMessage("Please enter your name", "error");
+      return;
+    }
+
     try {
       setSaving(true);
 
       const data = await updateProfile({
-        name,
-        contact,
+        name: name.trim(),
+        contact: contact.trim(),
       });
 
       setProfile(data.user);
       setName(data.user.name || "");
       setContact(data.user.contact || "");
-
       setIsEditing(false);
 
-      setSnackbar({
-        open: true,
-        message: data.message || "Profile Updated Successfully",
-        severity: "success",
-      });
+      // Update Navbar user data
+      const storedUser = localStorage.getItem("user");
 
+      if (storedUser) {
+        try {
+          const parsedUser = JSON.parse(storedUser);
+
+          localStorage.setItem(
+            "user",
+            JSON.stringify({
+              ...parsedUser,
+              ...data.user,
+            })
+          );
+
+          window.dispatchEvent(new Event("authChanged"));
+        } catch (error) {
+          console.error("Unable to update stored user:", error);
+        }
+      }
+
+      showMessage(data.message || "Profile updated successfully");
     } catch (error) {
       console.error("Profile update error:", error);
 
-      setSnackbar({
-        open: true,
-        message:
-          error.response?.data?.message ||
+      showMessage(
+        error.response?.data?.message ||
           "Unable to update profile",
-        severity: "error",
-      });
-
+        "error"
+      );
     } finally {
       setSaving(false);
     }
   };
 
+  // Cancel Editing
+  const handleCancelEdit = () => {
+    setName(profile?.name || "");
+    setContact(profile?.contact || "");
+    setIsEditing(false);
+  };
+
   // Change Password
   const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      showMessage("Please fill all password fields", "error");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      showMessage(
+        "New password must contain at least 8 characters",
+        "error"
+      );
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showMessage("New passwords do not match", "error");
+      return;
+    }
+
     try {
-      if (!currentPassword || !newPassword || !confirmPassword) {
-        setSnackbar({
-          open: true,
-          message: "Please fill all password fields",
-          severity: "error",
-        });
-        return;
-      }
-
-      if (newPassword.length < 8) {
-        setSnackbar({
-          open: true,
-          message: "New password must contain at least 8 characters",
-          severity: "error",
-        });
-        return;
-      }
-
-      if (newPassword !== confirmPassword) {
-        setSnackbar({
-          open: true,
-          message: "New passwords do not match",
-          severity: "error",
-        });
-        return;
-      }
-
       setChangingPassword(true);
 
       const data = await changePassword({
@@ -169,49 +210,97 @@ const Profile = () => {
         newPassword,
       });
 
-      setSnackbar({
-        open: true,
-        message: data.message || "Password Changed Successfully",
-        severity: "success",
-      });
-
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
 
-      // Hide passwords after successful update
       setShowCurrentPassword(false);
       setShowNewPassword(false);
       setShowConfirmPassword(false);
 
+      showMessage(data.message || "Password changed successfully");
     } catch (error) {
-      console.error("Change Password Error:", error);
+      console.error("Change password error:", error);
 
-      setSnackbar({
-        open: true,
-        message:
-          error.response?.data?.message ||
+      showMessage(
+        error.response?.data?.message ||
           "Unable to change password",
-        severity: "error",
-      });
-
+        "error"
+      );
     } finally {
       setChangingPassword(false);
     }
   };
+
+  const role = getRoleLabel(profile?.role);
+  const initial = profile?.name?.charAt(0)?.toUpperCase() || "U";
+
+  const fieldStyle = {
+    "& .MuiOutlinedInput-root": {
+      bgcolor: "#FFFFFF",
+      borderRadius: 2.5,
+
+      "& fieldset": {
+        borderColor: "#D8C2EE",
+      },
+
+      "&:hover fieldset": {
+        borderColor: "#A855F7",
+      },
+
+      "&.Mui-focused fieldset": {
+        borderColor: PURPLE,
+        borderWidth: "1.5px",
+      },
+    },
+
+    "& .MuiInputLabel-root": {
+      color: MUTED,
+    },
+
+    "& .MuiInputLabel-root.Mui-focused": {
+      color: PURPLE,
+    },
+  };
+
+  const passwordAdornment = (visible, toggle) => ({
+    endAdornment: (
+      <InputAdornment position="end">
+        <IconButton
+          onClick={toggle}
+          edge="end"
+          sx={{
+            color: "#A855F7",
+            "&:hover": {
+              bgcolor: LIGHT_PURPLE,
+            },
+          }}
+        >
+          {visible ? <Visibility /> : <VisibilityOff />}
+        </IconButton>
+      </InputAdornment>
+    ),
+  });
 
   // Loading
   if (loading) {
     return (
       <Box
         sx={{
-          minHeight: "60vh",
+          minHeight: "70vh",
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
+          gap: 2,
+          bgcolor: PAGE_BG,
         }}
       >
-        <CircularProgress sx={{ color: PRIMARY }} />
+        <CircularProgress sx={{ color: PURPLE }} />
+
+        <Typography sx={{ color: MUTED, fontWeight: 500 }}>
+          Loading your profile...
+        </Typography>
       </Box>
     );
   }
@@ -219,10 +308,47 @@ const Profile = () => {
   // Error
   if (error) {
     return (
-      <Box sx={{ p: 4, textAlign: "center" }}>
-        <Typography color="error">
-          {error}
-        </Typography>
+      <Box
+        sx={{
+          minHeight: "70vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          p: 3,
+          bgcolor: PAGE_BG,
+        }}
+      >
+        <Paper
+          elevation={0}
+          sx={{
+            maxWidth: 450,
+            width: "100%",
+            p: 4,
+            textAlign: "center",
+            borderRadius: 4,
+            border: `1px solid ${BORDER}`,
+          }}
+        >
+          <Typography
+            sx={{ color: "#DC2626", fontWeight: 600, mb: 2 }}
+          >
+            {error}
+          </Typography>
+
+          <Button
+            variant="contained"
+            onClick={() => window.location.reload()}
+            sx={{
+              bgcolor: PURPLE,
+              textTransform: "none",
+              borderRadius: 2,
+              px: 3,
+              "&:hover": { bgcolor: PRIMARY },
+            }}
+          >
+            Try Again
+          </Button>
+        </Paper>
       </Box>
     );
   }
@@ -232,624 +358,872 @@ const Profile = () => {
       sx={{
         minHeight: "100vh",
         bgcolor: PAGE_BG,
-        p: { xs: 2, md: 4 },
+        py: { xs: 3, md: 5 },
+        px: { xs: 2, sm: 3, md: 4 },
       }}
     >
-      <Typography
-        variant="h4"
-        sx={{
-          color: PRIMARY,
-          mb: 2,
-          fontWeight: "bold",
-        }}
-      >
-        My Profile
-      </Typography>
-
-      <Typography
-        sx={{
-          color: "text.secondary",
-          mb: 4,
-        }}
-      >
-        Manage your account information and password.
-      </Typography>
-
       <Box
         sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            md: "280px 1fr",
-          },
-          gap: 3,
+          maxWidth: 1180,
+          mx: "auto",
         }}
       >
-        {/* Left Profile Card */}
-
-        <Paper
-          elevation={0}
+        {/* HERO SECTION */}
+        <Box
           sx={{
-            p: 3,
-            borderRadius: 3,
-            textAlign: "center",
-            height: "fit-content",
-            backgroundColor: "#FFFFFF",
-            border: "1px solid #D8B4FE",
-            boxShadow: "0 4px 12px rgba(88, 28, 135, 0.06)",
+            position: "relative",
+            overflow: "hidden",
+            borderRadius: { xs: 3, md: 4 },
+            mb: 4,
+            px: { xs: 3, sm: 4, md: 5 },
+            py: { xs: 4, md: 5 },
+            background:
+              "linear-gradient(120deg, #581C87 0%, #7E22CE 48%, #9333EA 100%)",
+            boxShadow: "0 12px 35px rgba(88, 28, 135, 0.18)",
           }}
         >
-          <Avatar
+          {/* Decorative circles */}
+          <Box
             sx={{
-              width: 100,
-              height: 100,
-              mx: "auto",
-              mb: 2,
-              bgcolor: "#A855F7",
-              color: "#FFFFFF",
-              fontSize: 36,
-              fontWeight: "bold",
-              border: "4px solid #EDE0FF",
+              position: "absolute",
+              width: 260,
+              height: 260,
+              borderRadius: "50%",
+              bgcolor: "rgba(255,255,255,0.07)",
+              top: -130,
+              right: 100,
             }}
-          >
-            {profile?.name?.charAt(0).toUpperCase() || "U"}
-          </Avatar>
-
-          <Typography
-            variant="h6"
-            fontWeight="bold"
-            sx={{ color: PRIMARY }}
-          >
-            {profile?.name || "User Name"}
-          </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{ color: "#7950A8", mt: 0.5 }}
-          >
-            {profile?.email || "user@example.com"}
-          </Typography>
-
-          <Divider sx={{ my: 2, borderColor: "#E9D5FF" }} />
+          />
 
           <Box
             sx={{
-              display: "inline-block",
-              px: 2.5,
-              py: 1,
-              borderRadius: 2,
-              backgroundColor: "#EDE0FF",
-              border: "1px solid #D8B4FE",
+              position: "absolute",
+              width: 200,
+              height: 200,
+              borderRadius: "50%",
+              bgcolor: "rgba(255,255,255,0.08)",
+              bottom: -120,
+              right: -35,
+            }}
+          />
+
+          <Box
+            sx={{
+              position: "relative",
+              zIndex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 3,
             }}
           >
-            <Typography
+            <Box sx={{ maxWidth: 650 }}>
+              <Chip
+                icon={
+                  <AutoAwesome
+                    sx={{
+                      color: "#FFFFFF !important",
+                      fontSize: "16px !important",
+                    }}
+                  />
+                }
+                label="ACCOUNT SETTINGS"
+                sx={{
+                  bgcolor: "rgba(255,255,255,0.16)",
+                  color: "#FFFFFF",
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  fontSize: "0.7rem",
+                  mb: 2,
+                  "& .MuiChip-icon": {
+                    ml: 1,
+                  },
+                }}
+              />
+
+              <Typography
+                sx={{
+                  color: "#FFFFFF",
+                  fontSize: { xs: "1.8rem", sm: "2.3rem", md: "2.6rem" },
+                  fontWeight: 800,
+                  letterSpacing: "-0.8px",
+                  lineHeight: 1.2,
+                }}
+              >
+                Welcome to Your Profile!
+              </Typography>
+
+              <Typography
+                sx={{
+                  color: "rgba(255,255,255,0.85)",
+                  fontSize: { xs: "0.88rem", sm: "0.98rem" },
+                  mt: 1.5,
+                  lineHeight: 1.8,
+                  maxWidth: 550,
+                }}
+              >
+                Manage your personal information, update your account
+                details, and keep your account secure in one place.
+              </Typography>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  mt: 2.5,
+                  flexWrap: "wrap",
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    bgcolor: "#FFFFFF",
+                    color: PRIMARY,
+                    fontWeight: 800,
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  {initial}
+                </Avatar>
+
+                <Typography
+                  sx={{
+                    color: "#FFFFFF",
+                    fontWeight: 700,
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  {profile?.name || "User"}
+                </Typography>
+
+                <Chip
+                  size="small"
+                  icon={
+                    <Badge
+                      sx={{
+                        color: `${PRIMARY} !important`,
+                        fontSize: "15px !important",
+                      }}
+                    />
+                  }
+                  label={role}
+                  sx={{
+                    bgcolor: "#FFFFFF",
+                    color: PRIMARY,
+                    fontWeight: 700,
+                    borderRadius: 2,
+                  }}
+                />
+              </Box>
+            </Box>
+
+            {/* Hero Icon */}
+            <Box
               sx={{
-                color: PRIMARY,
-                fontWeight: 500,
-                fontSize: 14,
+                display: { xs: "none", sm: "flex" },
+                width: { sm: 115, md: 145 },
+                height: { sm: 115, md: 145 },
+                borderRadius: "50%",
+                flexShrink: 0,
+                alignItems: "center",
+                justifyContent: "center",
+                bgcolor: "rgba(255,255,255,0.13)",
+                border: "1px solid rgba(255,255,255,0.25)",
+                mr: { sm: 1, md: 3 },
               }}
             >
-              {getRoleLabel(profile?.role)}
-            </Typography>
+              <Person
+                sx={{
+                  color: "#FFFFFF",
+                  fontSize: { sm: 75, md: 100 },
+                  opacity: 0.95,
+                }}
+              />
+            </Box>
           </Box>
-        </Paper>
+        </Box>
 
-        {/* Right Side */}
-
+        {/* MAIN LAYOUT */}
         <Box
           sx={{
-            display: "flex",
-            flexDirection: "column",
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              md: "290px minmax(0, 1fr)",
+            },
             gap: 3,
+            alignItems: "start",
           }}
         >
-          {/* Personal Information Card */}
-
+          {/* LEFT PROFILE CARD */}
           <Paper
             elevation={0}
             sx={{
-              p: 3,
-              borderRadius: 3,
+              p: { xs: 3, md: 3.5 },
+              borderRadius: 4,
               bgcolor: "#FFFFFF",
-              border: "1px solid #E2D2F5",
-              boxShadow: "0 4px 15px rgba(88, 28, 135, 0.07)",
+              border: `1px solid ${BORDER}`,
+              boxShadow: "0 8px 30px rgba(88, 28, 135, 0.06)",
+              textAlign: "center",
+              position: "relative",
+              overflow: "hidden",
             }}
           >
-            {/* Header */}
-
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 3,
-                flexWrap: "wrap",
-                gap: 2,
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 105,
+                background:
+                  "linear-gradient(120deg, #581C87 0%, #9333EA 55%, #C084FC 100%)",
               }}
-            >
-              <Typography
-                variant="h6"
-                fontWeight="bold"
-                color={PRIMARY}
+            />
+
+            <Box sx={{ position: "relative", pt: 3 }}>
+              <Avatar
+                sx={{
+                  width: 104,
+                  height: 104,
+                  mx: "auto",
+                  bgcolor: "#FFFFFF",
+                  color: PURPLE,
+                  fontSize: "2.5rem",
+                  fontWeight: 800,
+                  border: "5px solid #FFFFFF",
+                  boxShadow: "0 5px 18px rgba(88, 28, 135, 0.18)",
+                }}
               >
-                Personal Information
+                {initial}
+              </Avatar>
+
+              <Typography
+                sx={{
+                  mt: 2,
+                  color: PRIMARY,
+                  fontSize: "1.2rem",
+                  fontWeight: 800,
+                  wordBreak: "break-word",
+                }}
+              >
+                {profile?.name || "User"}
               </Typography>
 
-              {isEditing ? (
-                <Box sx={{ display: "flex", gap: 1 }}>
+              <Typography
+                sx={{
+                  color: MUTED,
+                  fontSize: "0.83rem",
+                  mt: 0.6,
+                  wordBreak: "break-word",
+                }}
+              >
+                {profile?.email || "No email available"}
+              </Typography>
+
+              <Chip
+                icon={<Badge sx={{ color: `${PURPLE} !important` }} />}
+                label={role}
+                sx={{
+                  mt: 2,
+                  bgcolor: LIGHT_PURPLE,
+                  color: PRIMARY,
+                  border: `1px solid ${BORDER}`,
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  "& .MuiChip-label": { px: 1.5 },
+                }}
+              />
+
+              <Divider sx={{ my: 3, borderColor: "#F0E5FA" }} />
+
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  textAlign: "left",
+                  p: 1.5,
+                  borderRadius: 2.5,
+                  bgcolor: "#FBF8FF",
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 2,
+                    bgcolor: LIGHT_PURPLE,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Security sx={{ color: PURPLE }} />
+                </Box>
+
+                <Box>
+                  <Typography
+                    sx={{
+                      color: PRIMARY,
+                      fontSize: "0.84rem",
+                      fontWeight: 700,
+                    }}
+                  >
+                    Account Status
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: "#16A34A",
+                      fontSize: "0.78rem",
+                      fontWeight: 600,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.5,
+                    }}
+                  >
+                    <CheckCircle sx={{ fontSize: 14 }} />
+                    Active Account
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Paper>
+
+          {/* RIGHT CONTENT */}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 3,
+              minWidth: 0,
+            }}
+          >
+            {/* PERSONAL INFORMATION */}
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 2.5, sm: 3.5 },
+                borderRadius: 4,
+                bgcolor: "#FFFFFF",
+                border: `1px solid ${BORDER}`,
+                boxShadow: "0 8px 30px rgba(88, 28, 135, 0.05)",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 2,
+                  flexWrap: "wrap",
+                }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 2.5,
+                      bgcolor: LIGHT_PURPLE,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <AccountCircle
+                      sx={{ color: PURPLE, fontSize: 25 }}
+                    />
+                  </Box>
+
+                  <Box>
+                    <Typography
+                      sx={{
+                        color: PRIMARY,
+                        fontWeight: 800,
+                        fontSize: "1.08rem",
+                      }}
+                    >
+                      Personal Information
+                    </Typography>
+
+                    <Typography
+                      sx={{
+                        color: MUTED,
+                        fontSize: "0.78rem",
+                        mt: 0.2,
+                      }}
+                    >
+                      Your basic account details
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {!isEditing ? (
                   <Button
                     variant="outlined"
-                    onClick={() => {
-                      setName(profile?.name || "");
-                      setContact(profile?.contact || "");
-                      setIsEditing(false);
-                    }}
+                    startIcon={<Edit />}
+                    onClick={() => setIsEditing(true)}
                     sx={{
                       color: PRIMARY,
                       borderColor: "#C4A1ED",
                       textTransform: "none",
-                    }}
-                  >
-                    Cancel
-                  </Button>
-
-                  <Button
-                    variant="contained"
-                    onClick={handleSubmit}
-                    disabled={saving}
-                    sx={{
-                      bgcolor: "#9333EA",
-                      textTransform: "none",
+                      fontWeight: 700,
+                      borderRadius: 2.5,
+                      px: 2,
                       "&:hover": {
-                        bgcolor: "#7E22CE",
+                        bgcolor: LIGHT_PURPLE,
+                        borderColor: PURPLE,
                       },
                     }}
                   >
-                    {saving ? "Saving..." : "Save Changes"}
+                    Edit Profile
                   </Button>
-                </Box>
-              ) : (
-                <Button
-                  variant="outlined"
-                  onClick={() => setIsEditing(true)}
-                  sx={{
-                    color: PRIMARY,
-                    borderColor: "#C4A1ED",
-                    textTransform: "none",
-                    "&:hover": {
-                      bgcolor: "#F3E8FF",
-                      borderColor: PRIMARY,
-                    },
-                  }}
-                >
-                  Edit Profile
-                </Button>
-              )}
-            </Box>
-
-            <Divider
-              sx={{
-                mb: 3,
-                borderColor: "#E9D5FF",
-              }}
-            />
-
-            {/* Personal Details Grid */}
-
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "1fr 1fr",
-                },
-                gap: 2.5,
-              }}
-            >
-              {/* Full Name */}
-
-              <Box
-                sx={{
-                  p: 2.5,
-                  borderRadius: 2.5,
-                  bgcolor: "#EDE0FF",
-                  border: "1px solid #D8B4FE",
-                  transition: "0.2s",
-                  "&:hover": {
-                    bgcolor: "#E5D0FF",
-                  },
-
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: "#7950A8",
-                    mb: 1,
-                    fontWeight: 600,
-                  }}
-                >
-                  Full Name
-                </Typography>
-
-                {isEditing ? (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  sx={{
-                      "& .MuiOutlinedInput-root": {
-                  bgcolor: "#FFFFFF",
-                  
-                  "& fieldset": {
-                    borderColor: "#C4A1ED",
-                  },
-
-                  "&:hover fieldset": {
-                    borderColor: "#A855F7",
-                    borderWidth: "2px",
-                  },
-
-                  "&.Mui-focused fieldset": {
-                    borderColor: "#9333EA",
-                    borderWidth: "2px",
-                  },
-                },
-
-                "& .MuiInputLabel-root": {
-                  color: "#7950A8",
-                },
-
-                "& .MuiInputLabel-root.Mui-focused": {
-                  color: "#9333EA",
-                },
-              
-                  }}
-                  />
                 ) : (
-                  <Typography fontWeight="600" color={PRIMARY}>
-                    {profile?.name || "N/A"}
-                  </Typography>
+                  <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                    <Button
+                      variant="outlined"
+                      startIcon={<Close />}
+                      onClick={handleCancelEdit}
+                      disabled={saving}
+                      sx={{
+                        color: MUTED,
+                        borderColor: "#D8C2EE",
+                        textTransform: "none",
+                        borderRadius: 2.5,
+                      }}
+                    >
+                      Cancel
+                    </Button>
+
+                    <Button
+                      variant="contained"
+                      startIcon={
+                        saving ? (
+                          <CircularProgress size={17} color="inherit" />
+                        ) : (
+                          <Save />
+                        )
+                      }
+                      onClick={handleSubmit}
+                      disabled={saving}
+                      sx={{
+                        bgcolor: PURPLE,
+                        color: "#FFFFFF",
+                        textTransform: "none",
+                        fontWeight: 700,
+                        borderRadius: 2.5,
+                        px: 2,
+                        "&:hover": { bgcolor: PRIMARY },
+                      }}
+                    >
+                      {saving ? "Saving..." : "Save Changes"}
+                    </Button>
+                  </Box>
                 )}
               </Box>
 
-              {/* Email Address */}
+              <Divider sx={{ my: 3, borderColor: "#F0E5FA" }} />
 
               <Box
                 sx={{
-                  p: 2.5,
-                  borderRadius: 2.5,
-                  bgcolor: "#EDE0FF",
-                  border: "1px solid #D8B4FE",
-                  transition: "0.2s",
-                  "&:hover": {
-                    bgcolor: "#E5D0FF",
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, minmax(0, 1fr))",
                   },
+                  gap: 2.5,
                 }}
               >
-                <Typography
-                  variant="body2"
+                {/* NAME */}
+                <Box
                   sx={{
-                    color: "#7950A8",
-                    mb: 1,
-                    fontWeight: 600,
+                    p: 2,
+                    borderRadius: 3,
+                    bgcolor: "#FBF8FF",
+                    border: "1px solid #EFE2FA",
                   }}
                 >
-                  Email Address
-                </Typography>
-
-                <Typography
-                  fontWeight="600"
-                  color={PRIMARY}
-                  sx={{ wordBreak: "break-word" }}
-                >
-                  {profile?.email || "N/A"}
-                </Typography>
-              </Box>
-
-              {/* Contact Number */}
-
-              <Box
-                sx={{
-                  p: 2.5,
-                  borderRadius: 2.5,
-                  bgcolor: "#EDE0FF",
-                  border: "1px solid #D8B4FE",
-                  transition: "0.2s",
-                  "&:hover": {
-                    bgcolor: "#E5D0FF",
-                  },
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: "#7950A8",
-                    mb: 1,
-                    fontWeight: 600,
-                  }}
-                >
-                  Contact Number
-                </Typography>
-
-                {isEditing ? (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
+                  <Typography
                     sx={{
-                          "& .MuiOutlinedInput-root": {
-                      bgcolor: "#FFFFFF",
-                      
-                      "& fieldset": {
-                        borderColor: "#C4A1ED",
-                      },
-
-                      "&:hover fieldset": {
-                        borderColor: "#A855F7",
-                        borderWidth: "2px",
-                      },
-
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#9333EA",
-                        borderWidth: "2px",
-                      },
-                    },
-
-                    "& .MuiInputLabel-root": {
-                      color: "#7950A8",
-                    },
-
-                    "& .MuiInputLabel-root.Mui-focused": {
-                      color: "#9333EA",
-                    },
-                  
-                  }}
-                  />
-                ) : (
-                  <Typography fontWeight="600" color={PRIMARY}>
-                    {profile?.contact || "N/A"}
+                      color: MUTED,
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      mb: 1.2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.8,
+                    }}
+                  >
+                    <AccountCircle sx={{ fontSize: 18, color: PURPLE }} />
+                    Full Name
                   </Typography>
-                )}
+
+                  {isEditing ? (
+                    <TextField
+                      fullWidth
+                      size="small"
+                      placeholder="Enter your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      sx={fieldStyle}
+                    />
+                  ) : (
+                    <Typography
+                      sx={{
+                        color: PRIMARY,
+                        fontWeight: 700,
+                        fontSize: "0.94rem",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {profile?.name || "N/A"}
+                    </Typography>
+                  )}
+                </Box>
+
+                {/* EMAIL */}
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: 3,
+                    bgcolor: "#FBF8FF",
+                    border: "1px solid #EFE2FA",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      color: MUTED,
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      mb: 1.2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.8,
+                    }}
+                  >
+                    <Email sx={{ fontSize: 18, color: PURPLE }} />
+                    Email Address
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: PRIMARY,
+                      fontWeight: 700,
+                      fontSize: "0.94rem",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {profile?.email || "N/A"}
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: MUTED,
+                      fontSize: "0.7rem",
+                      mt: 0.7,
+                    }}
+                  >
+                    Email cannot be changed here
+                  </Typography>
+                </Box>
+
+                {/* CONTACT */}
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: 3,
+                    bgcolor: "#FBF8FF",
+                    border: "1px solid #EFE2FA",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      color: MUTED,
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      mb: 1.2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.8,
+                    }}
+                  >
+                    <Phone sx={{ fontSize: 18, color: PURPLE }} />
+                    Contact Number
+                  </Typography>
+
+                  {isEditing ? (
+                    <TextField
+                      fullWidth
+                      size="small"
+                      placeholder="Enter contact number"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      sx={fieldStyle}
+                    />
+                  ) : (
+                    <Typography
+                      sx={{
+                        color: PRIMARY,
+                        fontWeight: 700,
+                        fontSize: "0.94rem",
+                      }}
+                    >
+                      {profile?.contact || "N/A"}
+                    </Typography>
+                  )}
+                </Box>
+
+                {/* ACCOUNT TYPE */}
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: 3,
+                    bgcolor: "#FBF8FF",
+                    border: "1px solid #EFE2FA",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      color: MUTED,
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      mb: 1.2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.8,
+                    }}
+                  >
+                    <Badge sx={{ fontSize: 18, color: PURPLE }} />
+                    Account Type
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: PRIMARY,
+                      fontWeight: 700,
+                      fontSize: "0.94rem",
+                    }}
+                  >
+                    {getRoleLabel(profile?.role)}
+                  </Typography>
+                </Box>
+              </Box>
+            </Paper>
+
+            {/* CHANGE PASSWORD */}
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 2.5, sm: 3.5 },
+                borderRadius: 4,
+                bgcolor: "#FFFFFF",
+                border: `1px solid ${BORDER}`,
+                boxShadow: "0 8px 30px rgba(88, 28, 135, 0.05)",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 2.5,
+                    bgcolor: LIGHT_PURPLE,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <LockReset sx={{ color: PURPLE, fontSize: 25 }} />
+                </Box>
+
+                <Box>
+                  <Typography
+                    sx={{
+                      color: PRIMARY,
+                      fontWeight: 800,
+                      fontSize: "1.08rem",
+                    }}
+                  >
+                    Change Password
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      color: MUTED,
+                      fontSize: "0.78rem",
+                      mt: 0.2,
+                    }}
+                  >
+                    Keep your account secure
+                  </Typography>
+                </Box>
               </Box>
 
-              {/* Account Type */}
+              <Divider sx={{ my: 3, borderColor: "#F0E5FA" }} />
 
               <Box
                 sx={{
-                  p: 2.5,
-                  borderRadius: 2.5,
-                  bgcolor: "#EDE0FF",
-                  border: "1px solid #D8B4FE",
-                  transition: "0.2s",
-                  "&:hover": {
-                    bgcolor: "#E5D0FF",
-                  },
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2.5,
                 }}
               >
-                <Typography
-                  variant="body2"
+                {/* CURRENT PASSWORD */}
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Current Password"
+                  type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  sx={fieldStyle}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Lock sx={{ color: "#A855F7", fontSize: 20 }} />
+                        </InputAdornment>
+                      ),
+                      ...passwordAdornment(
+                        showCurrentPassword,
+                        () =>
+                          setShowCurrentPassword((prev) => !prev)
+                      ),
+                    },
+                  }}
+                />
+
+                {/* NEW PASSWORD */}
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="New Password"
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  sx={fieldStyle}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Lock sx={{ color: "#A855F7", fontSize: 20 }} />
+                        </InputAdornment>
+                      ),
+                      ...passwordAdornment(
+                        showNewPassword,
+                        () => setShowNewPassword((prev) => !prev)
+                      ),
+                    },
+                  }}
+                />
+
+                {/* CONFIRM PASSWORD */}
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Confirm New Password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  sx={fieldStyle}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Lock sx={{ color: "#A855F7", fontSize: 20 }} />
+                        </InputAdornment>
+                      ),
+                      ...passwordAdornment(
+                        showConfirmPassword,
+                        () =>
+                          setShowConfirmPassword((prev) => !prev)
+                      ),
+                    },
+                  }}
+                />
+
+                <Box
                   sx={{
-                    color: "#7950A8",
-                    mb: 1,
-                    fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    bgcolor: "#FBF8FF",
+                    border: "1px solid #EFE2FA",
+                    borderRadius: 2.5,
+                    p: 1.5,
                   }}
                 >
-                  Account Type
-                </Typography>
+                  <Security sx={{ color: PURPLE, fontSize: 19 }} />
 
-                <Typography fontWeight="600" color={PRIMARY}>
-                  {getRoleLabel(profile?.role)}
-                </Typography>
+                  <Typography
+                    sx={{ color: MUTED, fontSize: "0.78rem" }}
+                  >
+                    Your new password must contain at least 8 characters.
+                  </Typography>
+                </Box>
+
+                <Button
+                  variant="contained"
+                  startIcon={
+                    changingPassword ? (
+                      <CircularProgress size={17} color="inherit" />
+                    ) : (
+                      <LockReset />
+                    )
+                  }
+                  onClick={handleChangePassword}
+                  disabled={changingPassword}
+                  sx={{
+                    bgcolor: PURPLE,
+                    color: "#FFFFFF",
+                    textTransform: "none",
+                    fontWeight: 700,
+                    py: 1.3,
+                    px: 3,
+                    alignSelf: "flex-start",
+                    borderRadius: 2.5,
+                    boxShadow: "0 5px 14px rgba(147, 51, 234, 0.18)",
+
+                    "&:hover": {
+                      bgcolor: PRIMARY,
+                      boxShadow: "0 7px 18px rgba(88, 28, 135, 0.22)",
+                    },
+
+                    "&:disabled": {
+                      bgcolor: "#C4A1ED",
+                      color: "#FFFFFF",
+                    },
+                  }}
+                >
+                  {changingPassword
+                    ? "Changing Password..."
+                    : "Update Password"}
+                </Button>
               </Box>
-            </Box>
-          </Paper>
-
-          {/* Change Password Card */}
-
-          <Paper
-            elevation={0}
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              bgcolor: "#FFFFFF",
-              border: "1px solid #E2D2F5",
-              boxShadow: "0 4px 15px rgba(88, 28, 135, 0.07)",
-            }}
-          >
-            <Typography
-              variant="h6"
-              fontWeight="bold"
-              color={PRIMARY}
-              mb={1}
-            >
-              Change Password
-            </Typography>
-
-            <Typography
-              variant="body2"
-              sx={{
-                color: "#7950A8",
-                mb: 3,
-              }}
-            >
-              Update your password to keep your account secure.
-            </Typography>
-
-            <Divider
-              sx={{
-                mb: 3,
-                borderColor: "#E9D5FF",
-              }}
-            />
-
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 2.5,
-
-                "& .MuiOutlinedInput-root": {
-                  bgcolor: "#FFFFFF",
-                  borderRadius: 2,
-
-                  "& fieldset": {
-                    borderColor: "#C4A1ED",
-                  },
-
-                  "&:hover fieldset": {
-                    borderColor: "#A855F7",
-                    borderWidth: "2px",
-                  },
-
-                  "&.Mui-focused fieldset": {
-                    borderColor: "#9333EA",
-                    borderWidth: "2px",
-                  },
-                },
-
-                "& .MuiInputLabel-root": {
-                  color: "#7950A8",
-                },
-
-                "& .MuiInputLabel-root.Mui-focused": {
-                  color: "#9333EA",
-                },
-              }}
-            >
-              {/* Current Password */}
-
-              <TextField
-                fullWidth
-                size="small"
-                label="Current Password"
-                type={showCurrentPassword ? "text" : "password"}
-                value={currentPassword}
-                onChange={(e) =>
-                  setCurrentPassword(e.target.value)
-                }
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() =>
-                            setShowCurrentPassword((prev) => !prev)
-                          }
-                          edge="end"
-                          sx={{ color: "#A855F7" }}
-                        >
-                          {showCurrentPassword ? (
-                            <Visibility />
-                          ) : (
-                            <VisibilityOff />
-                          )}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-
-              {/* New Password */}
-
-              <TextField
-                fullWidth
-                size="small"
-                label="New Password"
-                type={showNewPassword ? "text" : "password"}
-                value={newPassword}
-                onChange={(e) =>
-                  setNewPassword(e.target.value)
-                }
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() =>
-                            setShowNewPassword((prev) => !prev)
-                          }
-                          edge="end"
-                          sx={{ color: "#A855F7" }}
-                        >
-                          {showNewPassword ? (
-                            <Visibility />
-                          ) : (
-                            <VisibilityOff />
-                          )}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-
-              {/* Confirm New Password */}
-
-              <TextField
-                fullWidth
-                size="small"
-                label="Confirm New Password"
-                type={showConfirmPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) =>
-                  setConfirmPassword(e.target.value)
-                }
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() =>
-                            setShowConfirmPassword((prev) => !prev)
-                          }
-                          edge="end"
-                          sx={{ color: "#A855F7" }}
-                        >
-                          {showConfirmPassword ? (
-                            <Visibility />
-                          ) : (
-                            <VisibilityOff />
-                          )}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-
-              <Button
-                variant="contained"
-                onClick={handleChangePassword}
-                disabled={changingPassword}
-                sx={{
-                  bgcolor: "#A855F7",
-                  color: "#FFFFFF",
-                  textTransform: "none",
-                  fontWeight: 600,
-                  py: 1.2,
-                  px: 3,
-                  alignSelf: "flex-start",
-                  borderRadius: 2,
-                  "&:hover": {
-                    bgcolor: "#9333EA",
-                  },
-                }}
-              >
-                {changingPassword
-                  ? "Changing..."
-                  : "Change Password"}
-              </Button>
-            </Box>
-          </Paper>
+            </Paper>
+          </Box>
         </Box>
       </Box>
 
-      {/* Snackbar Notification */}
-
+      {/* SNACKBAR */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}
@@ -875,6 +1249,7 @@ const Profile = () => {
           variant="filled"
           sx={{
             width: "100%",
+            borderRadius: 2,
           }}
         >
           {snackbar.message}
