@@ -26,28 +26,130 @@ import { Autoplay } from "swiper/modules";
 
 import "swiper/css";
 
-import getTestimonials from "../../services/testimonialService";
+import getTestimonials, {
+  getTestimonialSection,
+} from "../../services/testimonialService";
 
 const TestimonialsSection = () => {
   const [testimonials, setTestimonials] = useState([]);
+  const [section, setSection] = useState({});
+
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
   const swiperRef = useRef(null);
 
+  // Default values - used when section settings are not available
+  const defaults = {
+    sectionLabel: "CLIENT EXPERIENCES",
+    sectionTitle: "Words From Our",
+    sectionHighlight: "Clients",
+    sectionDescription:
+      "Discover what students say about their experience with our assignment writing services. Your satisfaction and success inspire everything we do.",
+
+    backgroundGradientStart: "#FAF7FF",
+    backgroundGradientMiddle: "#F3E8FF",
+    backgroundGradientEnd: "#FAF7FF",
+
+    decorationColor: "rgba(192, 132, 252, 0.12)",
+    decorationSecondaryColor: "rgba(147, 51, 234, 0.08)",
+
+    sectionLabelColor: "#7E22CE",
+    sectionLabelBackgroundColor: "#F3E8FF",
+    sectionLabelBorderColor: "#E9D5FF",
+    sectionTitleColor: "#3B0764",
+    sectionHighlightColor: "#9333EA",
+    sectionDescriptionColor: "#806B91",
+
+    dividerStartColor: "#9333EA",
+    dividerEndColor: "#C084FC",
+
+    leftLabel: "REAL FEEDBACK",
+    leftLabelColor: "#9333EA",
+    leftTitle: "Building Trust Through",
+    leftHighlight: "Quality",
+    leftTitleColor: "#3B0764",
+    leftHighlightColor: "#9333EA",
+    leftDescription:
+      "Every review represents a student's experience and confidence in our work. We focus on quality, reliability, and timely delivery to make every assignment experience better.",
+    leftDescriptionColor: "#806B91",
+
+    highlightBackgroundColor: "rgba(255,255,255,0.75)",
+    highlightBorderColor: "#E9D5FF",
+    highlightIconBackgroundColor: "#F3E8FF",
+    highlightIconColor: "#9333EA",
+    highlightTitle: "Student Feedback",
+    highlightSubtitle: "Your opinion matters to us",
+    highlightTitleColor: "#581C87",
+    highlightSubtitleColor: "#806B91",
+
+    navigationButtonColor: "#7E22CE",
+    navigationButtonBackgroundColor: "#FFFFFF",
+    navigationButtonBorderColor: "#E9D5FF",
+    navigationButtonHoverColor: "#FFFFFF",
+    navigationButtonHoverBackgroundColor: "#9333EA",
+
+    cardBackgroundColor: "#FFFFFF",
+    cardGradientEndColor: "#F9F3FF",
+    cardBorderColor: "#E9D5FF",
+    cardTitleColor: "#581C87",
+    cardMessageColor: "#51415F",
+    cardRoleColor: "#9333EA",
+    cardRatingColor: "#F59E0B",
+    cardQuoteBackgroundColor: "#F3E8FF",
+    cardQuoteColor: "#C084FC",
+    cardDividerColor: "#E9D5FF",
+    cardAvatarGradientStart: "#9333EA",
+    cardAvatarGradientEnd: "#C084FC",
+    cardAvatarTextColor: "#FFFFFF",
+
+    paginationActiveColor: "#9333EA",
+    paginationInactiveColor: "#D8B4FE",
+  };
+
+  // Dynamic section values with defaults
+  const s = {
+    ...defaults,
+    ...section,
+  };
+
+  // Fetch testimonials and section settings independently
   useEffect(() => {
-    const fetchTestimonials = async () => {
+    const fetchTestimonialsData = async () => {
       try {
-        const data = await getTestimonials();
-        setTestimonials(data.testimonials || []);
-      } catch (error) {
-        console.error("Error fetching testimonials:", error);
+        const [testimonialsResult, sectionResult] =
+          await Promise.allSettled([
+            getTestimonials(),
+            getTestimonialSection(),
+          ]);
+
+        if (testimonialsResult.status === "fulfilled") {
+          const data = testimonialsResult.value;
+
+          setTestimonials(data.testimonials || []);
+        } else {
+          console.error(
+            "Error fetching testimonials:",
+            testimonialsResult.reason
+          );
+        }
+
+        if (sectionResult.status === "fulfilled") {
+          const data = sectionResult.value;
+
+          setSection(data.testimonialSection || {});
+        } else {
+          console.error(
+            "Error fetching testimonial section:",
+            sectionResult.reason
+          );
+        }
       } finally {
         setLoadingTestimonials(false);
       }
     };
 
-    fetchTestimonials();
+    fetchTestimonialsData();
   }, []);
 
   const handlePrevious = () => {
@@ -73,8 +175,12 @@ const TestimonialsSection = () => {
       component="section"
       sx={{
         py: { xs: 8, sm: 10, md: 13 },
-        background:
-          "linear-gradient(145deg, #FAF7FF 0%, #F3E8FF 50%, #FAF7FF 100%)",
+
+        background: `linear-gradient(145deg,
+          ${s.backgroundGradientStart} 0%,
+          ${s.backgroundGradientMiddle} 50%,
+          ${s.backgroundGradientEnd} 100%)`,
+
         position: "relative",
         overflow: "hidden",
       }}
@@ -88,7 +194,7 @@ const TestimonialsSection = () => {
           width: 300,
           height: 300,
           borderRadius: "50%",
-          background: "rgba(192, 132, 252, 0.12)",
+          background: s.decorationColor,
           filter: "blur(70px)",
           pointerEvents: "none",
         }}
@@ -102,7 +208,7 @@ const TestimonialsSection = () => {
           width: 320,
           height: 320,
           borderRadius: "50%",
-          background: "rgba(147, 51, 234, 0.08)",
+          background: s.decorationSecondaryColor,
           filter: "blur(80px)",
           pointerEvents: "none",
         }}
@@ -124,29 +230,34 @@ const TestimonialsSection = () => {
               px: 2,
               py: 0.8,
               borderRadius: 10,
-              backgroundColor: "#F3E8FF",
-              border: "1px solid #E9D5FF",
+              backgroundColor: s.sectionLabelBackgroundColor,
+              border: `1px solid ${s.sectionLabelBorderColor}`,
               mb: 2.5,
             }}
           >
-            <AutoAwesome sx={{ fontSize: 17, color: "#9333EA" }} />
+            <AutoAwesome
+              sx={{
+                fontSize: 17,
+                color: s.sectionLabelColor,
+              }}
+            />
 
             <Typography
               sx={{
-                color: "#7E22CE",
+                color: s.sectionLabelColor,
                 fontSize: "0.78rem",
                 fontWeight: 700,
                 letterSpacing: 1.3,
               }}
             >
-              CLIENT EXPERIENCES
+              {s.sectionLabel}
             </Typography>
           </Box>
 
           <Typography
             variant="h2"
             sx={{
-              color: "#3B0764",
+              color: s.sectionTitleColor,
               fontWeight: 800,
               fontSize: {
                 xs: "2rem",
@@ -158,15 +269,18 @@ const TestimonialsSection = () => {
               mb: 2,
             }}
           >
-            Words From Our{" "}
-            <Box component="span" sx={{ color: "#9333EA" }}>
-              Clients
+            {s.sectionTitle}{" "}
+            <Box
+              component="span"
+              sx={{ color: s.sectionHighlightColor }}
+            >
+              {s.sectionHighlight}
             </Box>
           </Typography>
 
           <Typography
             sx={{
-              color: "#806B91",
+              color: s.sectionDescriptionColor,
               maxWidth: 650,
               mx: "auto",
               lineHeight: 1.8,
@@ -174,9 +288,7 @@ const TestimonialsSection = () => {
               fontFamily: "var(--sans)",
             }}
           >
-            Discover what students say about their experience with our
-            assignment writing services. Your satisfaction and success
-            inspire everything we do.
+            {s.sectionDescription}
           </Typography>
 
           <Box
@@ -184,7 +296,7 @@ const TestimonialsSection = () => {
               width: 65,
               height: 4,
               borderRadius: 5,
-              background: "linear-gradient(90deg, #9333EA, #C084FC)",
+              background: `linear-gradient(90deg, ${s.dividerStartColor}, ${s.dividerEndColor})`,
               mx: "auto",
               mt: 3,
             }}
@@ -205,10 +317,10 @@ const TestimonialsSection = () => {
             <CircularProgress
               size={38}
               thickness={4}
-              sx={{ color: "#9333EA" }}
+              sx={{ color: s.sectionHighlightColor }}
             />
 
-            <Typography sx={{ color: "#806B91" }}>
+            <Typography sx={{ color: s.sectionDescriptionColor }}>
               Loading testimonials...
             </Typography>
           </Box>
@@ -223,12 +335,12 @@ const TestimonialsSection = () => {
               px: 2,
               borderRadius: 4,
               backgroundColor: "rgba(255,255,255,0.7)",
-              border: "1px solid #E9D5FF",
+              border: `1px solid ${s.cardBorderColor}`,
             }}
           >
             <Typography
               sx={{
-                color: "#581C87",
+                color: s.cardTitleColor,
                 fontWeight: 700,
                 fontSize: "1.1rem",
               }}
@@ -236,7 +348,12 @@ const TestimonialsSection = () => {
               No Testimonials Available
             </Typography>
 
-            <Typography sx={{ color: "#806B91", mt: 1 }}>
+            <Typography
+              sx={{
+                color: s.sectionDescriptionColor,
+                mt: 1,
+              }}
+            >
               Customer feedback will be displayed here.
             </Typography>
           </Box>
@@ -247,10 +364,10 @@ const TestimonialsSection = () => {
           <Grid
             container
             spacing={{ xs: 5, md: 7 }}
-           sx={{
-            display:"flex",
-            alignItems:"center"
-           }}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+            }}
           >
             {/* LEFT CONTENT */}
             <Grid size={{ xs: 12, md: 5 }}>
@@ -275,26 +392,26 @@ const TestimonialsSection = () => {
                       width: 28,
                       height: 2,
                       borderRadius: 5,
-                      backgroundColor: "#A855F7",
+                      backgroundColor: s.leftLabelColor,
                     }}
                   />
 
                   <Typography
                     sx={{
-                      color: "#9333EA",
+                      color: s.leftLabelColor,
                       fontWeight: 700,
                       fontSize: "0.8rem",
                       letterSpacing: 1.2,
                     }}
                   >
-                    REAL FEEDBACK
+                    {s.leftLabel}
                   </Typography>
                 </Box>
 
                 <Typography
                   variant="h3"
                   sx={{
-                    color: "#3B0764",
+                    color: s.leftTitleColor,
                     fontWeight: 800,
                     fontSize: {
                       xs: "1.9rem",
@@ -306,25 +423,25 @@ const TestimonialsSection = () => {
                     mb: 2.5,
                   }}
                 >
-                  Building Trust Through{" "}
-                  <Box component="span" sx={{ color: "#9333EA" }}>
-                    Quality
+                  {s.leftTitle}{" "}
+                  <Box
+                    component="span"
+                    sx={{ color: s.leftHighlightColor }}
+                  >
+                    {s.leftHighlight}
                   </Box>
                   .
                 </Typography>
 
                 <Typography
                   sx={{
-                    color: "#806B91",
+                    color: s.leftDescriptionColor,
                     fontSize: { xs: "0.95rem", sm: "1rem" },
                     lineHeight: 1.9,
                     fontFamily: "var(--sans)",
                   }}
                 >
-                  Every review represents a student's experience and
-                  confidence in our work. We focus on quality,
-                  reliability, and timely delivery to make every
-                  assignment experience better.
+                  {s.leftDescription}
                 </Typography>
 
                 {/* Rating Highlight */}
@@ -337,10 +454,9 @@ const TestimonialsSection = () => {
                     px: 2.5,
                     py: 1.7,
                     borderRadius: 3,
-                    backgroundColor: "rgba(255,255,255,0.75)",
-                    border: "1px solid #E9D5FF",
-                    boxShadow:
-                      "0 8px 25px rgba(88,28,135,0.05)",
+                    backgroundColor: s.highlightBackgroundColor,
+                    border: `1px solid ${s.highlightBorderColor}`,
+                    boxShadow: "0 8px 25px rgba(88,28,135,0.05)",
                   }}
                 >
                   <Box
@@ -351,30 +467,35 @@ const TestimonialsSection = () => {
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: 2.5,
-                      backgroundColor: "#F3E8FF",
+                      backgroundColor: s.highlightIconBackgroundColor,
                     }}
                   >
-                    <Star sx={{ color: "#9333EA", fontSize: 25 }} />
+                    <Star
+                      sx={{
+                        color: s.highlightIconColor,
+                        fontSize: 25,
+                      }}
+                    />
                   </Box>
 
                   <Box sx={{ textAlign: "left" }}>
                     <Typography
                       sx={{
-                        color: "#581C87",
+                        color: s.highlightTitleColor,
                         fontWeight: 800,
                         fontSize: "1rem",
                       }}
                     >
-                      Student Feedback
+                      {s.highlightTitle}
                     </Typography>
 
                     <Typography
                       sx={{
-                        color: "#806B91",
+                        color: s.highlightSubtitleColor,
                         fontSize: "0.8rem",
                       }}
                     >
-                      Your opinion matters to us
+                      {s.highlightSubtitle}
                     </Typography>
                   </Box>
                 </Box>
@@ -397,17 +518,16 @@ const TestimonialsSection = () => {
                     sx={{
                       width: 46,
                       height: 46,
-                      color: "#7E22CE",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #E9D5FF",
-                      boxShadow:
-                        "0 5px 15px rgba(88,28,135,0.06)",
+                      color: s.navigationButtonColor,
+                      backgroundColor: s.navigationButtonBackgroundColor,
+                      border: `1px solid ${s.navigationButtonBorderColor}`,
+                      boxShadow: "0 5px 15px rgba(88,28,135,0.06)",
                       transition: "all 0.3s ease",
 
                       "&:hover": {
-                        color: "#FFFFFF",
-                        backgroundColor: "#9333EA",
-                        borderColor: "#9333EA",
+                        color: s.navigationButtonHoverColor,
+                        backgroundColor: s.navigationButtonHoverBackgroundColor,
+                        borderColor: s.navigationButtonHoverBackgroundColor,
                         transform: "translateX(-3px)",
                       },
                     }}
@@ -421,17 +541,16 @@ const TestimonialsSection = () => {
                     sx={{
                       width: 46,
                       height: 46,
-                      color: "#7E22CE",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #E9D5FF",
-                      boxShadow:
-                        "0 5px 15px rgba(88,28,135,0.06)",
+                      color: s.navigationButtonColor,
+                      backgroundColor: s.navigationButtonBackgroundColor,
+                      border: `1px solid ${s.navigationButtonBorderColor}`,
+                      boxShadow: "0 5px 15px rgba(88,28,135,0.06)",
                       transition: "all 0.3s ease",
 
                       "&:hover": {
-                        color: "#FFFFFF",
-                        backgroundColor: "#9333EA",
-                        borderColor: "#9333EA",
+                        color: s.navigationButtonHoverColor,
+                        backgroundColor: s.navigationButtonHoverBackgroundColor,
+                        borderColor: s.navigationButtonHoverBackgroundColor,
                         transform: "translateX(3px)",
                       },
                     }}
@@ -511,11 +630,9 @@ const TestimonialsSection = () => {
                           },
                           height: "100%",
                           borderRadius: 4,
-                          border: "1px solid #E9D5FF",
-                          background:
-                            "linear-gradient(145deg, #FFFFFF 0%, #F9F3FF 100%)",
-                          boxShadow:
-                            "0 12px 35px rgba(88,28,135,0.09)",
+                          border: `1px solid ${s.cardBorderColor}`,
+                          background: `linear-gradient(145deg, ${s.cardBackgroundColor} 0%, ${s.cardGradientEndColor} 100%)`,
+                          boxShadow: "0 12px 35px rgba(88,28,135,0.09)",
                           display: "flex",
                           flexDirection: "column",
                           justifyContent: "center",
@@ -535,13 +652,13 @@ const TestimonialsSection = () => {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            backgroundColor: "#F3E8FF",
+                            backgroundColor: s.cardQuoteBackgroundColor,
                           }}
                         >
                           <FormatQuote
                             sx={{
                               fontSize: 38,
-                              color: "#C084FC",
+                              color: s.cardQuoteColor,
                             }}
                           />
                         </Box>
@@ -562,7 +679,7 @@ const TestimonialsSection = () => {
                             sx={{
                               mb: 2.5,
                               "& .MuiRating-iconFilled": {
-                                color: "#F59E0B",
+                                color: s.cardRatingColor,
                               },
                             }}
                           />
@@ -570,7 +687,7 @@ const TestimonialsSection = () => {
                           {/* Message */}
                           <Typography
                             sx={{
-                              color: "#51415F",
+                              color: s.cardMessageColor,
                               fontSize: {
                                 xs: "0.93rem",
                                 sm: "1rem",
@@ -589,7 +706,7 @@ const TestimonialsSection = () => {
                             sx={{
                               height: "1px",
                               width: "100%",
-                              backgroundColor: "#E9D5FF",
+                              backgroundColor: s.cardDividerColor,
                               mb: 2.5,
                             }}
                           />
@@ -606,7 +723,7 @@ const TestimonialsSection = () => {
                             <Box>
                               <Typography
                                 sx={{
-                                  color: "#581C87",
+                                  color: s.cardTitleColor,
                                   fontWeight: 800,
                                   fontSize: "1rem",
                                   fontFamily: "var(--heading)",
@@ -617,7 +734,7 @@ const TestimonialsSection = () => {
 
                               <Typography
                                 sx={{
-                                  color: "#9333EA",
+                                  color: s.cardRoleColor,
                                   fontSize: "0.85rem",
                                   mt: 0.5,
                                 }}
@@ -635,9 +752,8 @@ const TestimonialsSection = () => {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                background:
-                                  "linear-gradient(135deg, #9333EA, #C084FC)",
-                                color: "#FFFFFF",
+                                background: `linear-gradient(135deg, ${s.cardAvatarGradientStart}, ${s.cardAvatarGradientEnd})`,
+                                color: s.cardAvatarTextColor,
                                 fontWeight: 800,
                                 fontSize: "1.1rem",
                               }}
@@ -671,8 +787,8 @@ const TestimonialsSection = () => {
                         borderRadius: 10,
                         backgroundColor:
                           activeTestimonial === index
-                            ? "#9333EA"
-                            : "#D8B4FE",
+                            ? s.paginationActiveColor
+                            : s.paginationInactiveColor,
                         cursor: "pointer",
                         transition: "all 0.3s ease",
                       }}

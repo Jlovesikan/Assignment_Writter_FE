@@ -16,20 +16,104 @@ import {
   AutoAwesome,
 } from "@mui/icons-material";
 
-import getFaqService from "../../services/faqService";
+import getFaqService, {
+  getFaqSection,
+} from "../../services/faqService";
+
+const defaultSection = {
+  sectionLabel: "NEED HELP?",
+  sectionTitle: "Frequently Asked",
+  sectionHighlight: "Questions",
+  sectionDescription:
+    "Have questions about our assignment writing services? Find helpful answers to the most common questions below.",
+
+  backgroundGradientStart: "#FAF7FF",
+  backgroundGradientMiddle: "#F3E8FF",
+  backgroundGradientEnd: "#FAF7FF",
+
+  decorationColor: "rgba(192, 132, 252, 0.12)",
+  decorationSecondaryColor: "rgba(147, 51, 234, 0.08)",
+
+  sectionLabelColor: "#7E22CE",
+  sectionLabelBackgroundColor: "#F3E8FF",
+  sectionLabelBorderColor: "#E9D5FF",
+
+  sectionTitleColor: "#3B0764",
+  sectionHighlightColor: "#9333EA",
+  sectionDescriptionColor: "#806B91",
+
+  dividerStartColor: "#9333EA",
+  dividerEndColor: "#C084FC",
+
+  accordionBackgroundColor: "#FFFFFF",
+  accordionBorderColor: "#E9D5FF",
+  accordionActiveBorderColor: "#C084FC",
+  accordionHoverBorderColor: "#C084FC",
+
+  accordionActiveQuestionColor: "#7E22CE",
+  accordionQuestionColor: "#581C87",
+  accordionAnswerColor: "#806B91",
+  accordionDividerColor: "#F0E4FA",
+
+  questionNumberColor: "#9333EA",
+  questionNumberBackgroundColor: "#FAF7FF",
+  questionNumberActiveBackgroundColor: "#F3E8FF",
+
+  expandIconColor: "#9333EA",
+  expandIconBackgroundColor: "#F3E8FF",
+  expandIconActiveColor: "#FFFFFF",
+  expandIconActiveBackgroundColor: "#9333EA",
+
+  emptyIconColor: "#A855F7",
+  emptyTitleColor: "#581C87",
+  emptyDescriptionColor: "#806B91",
+  emptyBackgroundColor: "rgba(255,255,255,0.75)",
+  emptyBorderColor: "#E9D5FF",
+
+  loadingColor: "#9333EA",
+  loadingTextColor: "#806B91",
+};
 
 const FAQ = () => {
   const [faqs, setFaqs] = useState([]);
+  const [section, setSection] = useState({});
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const fetchFAQs = async () => {
       try {
-        const data = await getFaqService();
-        setFaqs(data.getfaq || data.data || []);
-      } catch (error) {
-        console.error("Error fetching FAQs:", error);
+        const [faqResult, sectionResult] =
+          await Promise.allSettled([
+            getFaqService(),
+            getFaqSection(),
+          ]);
+
+        // Fetch FAQ cards
+        if (faqResult.status === "fulfilled") {
+          const data = faqResult.value;
+
+          const faqData = data.getfaq || data.data || [];
+
+          setFaqs(Array.isArray(faqData) ? faqData : []);
+        } else {
+          console.error(
+            "Error fetching FAQs:",
+            faqResult.reason
+          );
+        }
+
+        // Fetch FAQ section settings
+        if (sectionResult.status === "fulfilled") {
+          const data = sectionResult.value;
+
+          setSection(data.faqSection || {});
+        } else {
+          console.error(
+            "Error fetching FAQ section:",
+            sectionResult.reason
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -42,13 +126,18 @@ const FAQ = () => {
     setExpanded(isExpanded ? panel : false);
   };
 
+  // Merge API settings with default settings
+  const s = {
+    ...defaultSection,
+    ...section,
+  };
+
   return (
     <Box
       component="section"
       sx={{
         py: { xs: 8, sm: 10, md: 12 },
-        background:
-          "linear-gradient(145deg, #FAF7FF 0%, #F3E8FF 50%, #FAF7FF 100%)",
+        background: `linear-gradient(145deg, ${s.backgroundGradientStart} 0%, ${s.backgroundGradientMiddle} 50%, ${s.backgroundGradientEnd} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -62,7 +151,7 @@ const FAQ = () => {
           width: 280,
           height: 280,
           borderRadius: "50%",
-          background: "rgba(192, 132, 252, 0.12)",
+          background: s.decorationColor,
           filter: "blur(70px)",
           pointerEvents: "none",
         }}
@@ -76,7 +165,7 @@ const FAQ = () => {
           width: 320,
           height: 320,
           borderRadius: "50%",
-          background: "rgba(147, 51, 234, 0.08)",
+          background: s.decorationSecondaryColor,
           filter: "blur(80px)",
           pointerEvents: "none",
         }}
@@ -106,34 +195,34 @@ const FAQ = () => {
               px: 2,
               py: 0.8,
               borderRadius: 10,
-              backgroundColor: "#F3E8FF",
-              border: "1px solid #E9D5FF",
+              backgroundColor: s.sectionLabelBackgroundColor,
+              border: `1px solid ${s.sectionLabelBorderColor}`,
               mb: 2.5,
             }}
           >
             <AutoAwesome
               sx={{
                 fontSize: 17,
-                color: "#9333EA",
+                color: s.sectionHighlightColor,
               }}
             />
 
             <Typography
               sx={{
-                color: "#7E22CE",
+                color: s.sectionLabelColor,
                 fontSize: "0.78rem",
                 fontWeight: 700,
                 letterSpacing: 1.3,
               }}
             >
-              NEED HELP?
+              {s.sectionLabel}
             </Typography>
           </Box>
 
           <Typography
             component="h2"
             sx={{
-              color: "#3B0764",
+              color: s.sectionTitleColor,
               fontWeight: 800,
               fontSize: {
                 xs: "2rem",
@@ -145,18 +234,20 @@ const FAQ = () => {
               fontFamily: "var(--heading)",
             }}
           >
-            Frequently Asked{" "}
+            {s.sectionTitle}{" "}
             <Box
               component="span"
-              sx={{ color: "#9333EA" }}
+              sx={{
+                color: s.sectionHighlightColor,
+              }}
             >
-              Questions
+              {s.sectionHighlight}
             </Box>
           </Typography>
 
           <Typography
             sx={{
-              color: "#806B91",
+              color: s.sectionDescriptionColor,
               fontSize: {
                 xs: "0.93rem",
                 sm: "1.05rem",
@@ -167,8 +258,7 @@ const FAQ = () => {
               fontFamily: "var(--sans)",
             }}
           >
-            Have questions about our assignment writing services?
-            Find helpful answers to the most common questions below.
+            {s.sectionDescription}
           </Typography>
 
           {/* Heading Underline */}
@@ -177,8 +267,7 @@ const FAQ = () => {
               width: 65,
               height: 4,
               borderRadius: 5,
-              background:
-                "linear-gradient(90deg, #9333EA, #C084FC)",
+              background: `linear-gradient(90deg, ${s.dividerStartColor}, ${s.dividerEndColor})`,
               mx: "auto",
               mt: 3,
             }}
@@ -199,10 +288,16 @@ const FAQ = () => {
             <CircularProgress
               size={38}
               thickness={4}
-              sx={{ color: "#9333EA" }}
+              sx={{
+                color: s.loadingColor,
+              }}
             />
 
-            <Typography sx={{ color: "#806B91" }}>
+            <Typography
+              sx={{
+                color: s.loadingTextColor,
+              }}
+            >
               Loading FAQs...
             </Typography>
           </Box>
@@ -216,13 +311,13 @@ const FAQ = () => {
               py: 6,
               px: 2,
               borderRadius: 4,
-              backgroundColor: "rgba(255,255,255,0.75)",
-              border: "1px solid #E9D5FF",
+              backgroundColor: s.emptyBackgroundColor,
+              border: `1px solid ${s.emptyBorderColor}`,
             }}
           >
             <AutoAwesome
               sx={{
-                color: "#A855F7",
+                color: s.emptyIconColor,
                 fontSize: 42,
                 mb: 1,
               }}
@@ -230,7 +325,7 @@ const FAQ = () => {
 
             <Typography
               sx={{
-                color: "#581C87",
+                color: s.emptyTitleColor,
                 fontWeight: 700,
                 fontSize: "1.1rem",
               }}
@@ -240,7 +335,7 @@ const FAQ = () => {
 
             <Typography
               sx={{
-                color: "#806B91",
+                color: s.emptyDescriptionColor,
                 mt: 1,
                 fontSize: "0.9rem",
               }}
@@ -273,11 +368,11 @@ const FAQ = () => {
                   sx={{
                     border: "1px solid",
                     borderColor: isExpanded
-                      ? "#C084FC"
-                      : "#E9D5FF",
+                      ? s.accordionActiveBorderColor
+                      : s.accordionBorderColor,
                     borderRadius: "16px !important",
                     overflow: "hidden",
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: s.accordionBackgroundColor,
                     boxShadow: isExpanded
                       ? "0 12px 30px rgba(88,28,135,0.09)"
                       : "0 5px 18px rgba(88,28,135,0.035)",
@@ -288,7 +383,7 @@ const FAQ = () => {
                     },
 
                     "&:hover": {
-                      borderColor: "#C084FC",
+                      borderColor: s.accordionHoverBorderColor,
                       boxShadow:
                         "0 10px 25px rgba(88,28,135,0.08)",
                     },
@@ -309,11 +404,11 @@ const FAQ = () => {
                           alignItems: "center",
                           justifyContent: "center",
                           backgroundColor: isExpanded
-                            ? "#9333EA"
-                            : "#F3E8FF",
+                            ? s.expandIconActiveBackgroundColor
+                            : s.expandIconBackgroundColor,
                           color: isExpanded
-                            ? "#FFFFFF"
-                            : "#9333EA",
+                            ? s.expandIconActiveColor
+                            : s.expandIconColor,
                           transition: "all 0.3s ease",
                         }}
                       >
@@ -359,9 +454,9 @@ const FAQ = () => {
                         alignItems: "center",
                         justifyContent: "center",
                         backgroundColor: isExpanded
-                          ? "#F3E8FF"
-                          : "#FAF7FF",
-                        color: "#9333EA",
+                          ? s.questionNumberActiveBackgroundColor
+                          : s.questionNumberBackgroundColor,
+                        color: s.questionNumberColor,
                         fontSize: "0.8rem",
                         fontWeight: 800,
                         transition: "all 0.3s ease",
@@ -374,8 +469,8 @@ const FAQ = () => {
                     <Typography
                       sx={{
                         color: isExpanded
-                          ? "#7E22CE"
-                          : "#581C87",
+                          ? s.accordionActiveQuestionColor
+                          : s.accordionQuestionColor,
                         fontWeight: 700,
                         fontSize: {
                           xs: "0.9rem",
@@ -401,12 +496,12 @@ const FAQ = () => {
                       sx={{
                         ml: { xs: 0, sm: 6 },
                         pt: 2,
-                        borderTop: "1px solid #F0E4FA",
+                        borderTop: `1px solid ${s.accordionDividerColor}`,
                       }}
                     >
                       <Typography
                         sx={{
-                          color: "#806B91",
+                          color: s.accordionAnswerColor,
                           fontSize: {
                             xs: "0.88rem",
                             sm: "0.95rem",

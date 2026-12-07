@@ -2,9 +2,19 @@
 import api from "./api";
 
 // Get active team members
-const getTeam = async () => {
+export const getTeam = async () => {
   const response = await api.get("/team/getTeam");
   return response.data;
 };
 
-export default getTeam;
+
+
+
+
+
+export const getTeamSection = async () => {
+  const response = await api.get("/teamSection/fetch");
+  return response.data;
+};
+
+

@@ -247,13 +247,15 @@ const OrderDetailsDialog = ({ open, orderId, onClose }) => {
       maxWidth="md"
       scroll="paper"
       aria-labelledby="order-details-title"
-      PaperProps={{
-        sx: {
-          borderRadius: { xs: 3, sm: 4 },
-          overflow: "hidden",
-          maxHeight: "92vh",
-          background: PAGE_BG,
-          boxShadow: "0 24px 70px rgba(40,10,65,0.20)",
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: { xs: 3, sm: 4 },
+            overflow: "hidden",
+            maxHeight: "92vh",
+            background: PAGE_BG,
+            boxShadow: "0 24px 70px rgba(40,10,65,0.20)",
+          },
         },
       }}
     >

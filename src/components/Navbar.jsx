@@ -31,6 +31,22 @@ const PRIMARY = "#581C87";
 const BUTTON = "#9333EA";
 const LIGHT_BG = "#E9D5FF";
 
+const API_ORIGIN = "http://localhost:5000";
+
+const getImageUrl = (image) => {
+  if (!image) return "";
+
+  // Already a complete URL
+  if (image.startsWith("http://") || image.startsWith("https://")) {
+    return image;
+  }
+
+  // Convert Windows path separators
+  const cleanPath = image.replace(/\\/g, "/").replace(/^\.?\//, "");
+
+  return `${API_ORIGIN}/${cleanPath}`;
+};
+
 const Navbar = () => {
   const navigate = useNavigate();
 
@@ -167,8 +183,9 @@ const Navbar = () => {
 
   const userEmail = user?.email || "";
 
-  const userImage =
-    user?.profileImage || user?.avatar || user?.image || "";
+const userImage = getImageUrl(
+  user?.profileImage || user?.avatar || user?.image || ""
+);
 
   const userRole = (
     user?.role ||

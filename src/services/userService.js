@@ -1,3 +1,4 @@
+
 import api from "./api";
 
 export const getProfile = async () => {
@@ -15,5 +16,20 @@ export const changePassword = async (passwordData) => {
     "/user/change-password",
     passwordData
   );
+  return response.data;
+};
+
+// Upload profile image
+export const uploadProfileImage = async (formData) => {
+  const response = await api.put(
+    "/user/profile/image",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
   return response.data;
 };

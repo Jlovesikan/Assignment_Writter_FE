@@ -23,15 +23,84 @@ import {
 
 import { useNavigate, useParams } from "react-router-dom";
 
-import { getBlogBySlug } from "../services/blogService";
+import {
+  getBlogBySlug,
+ getBlogSectionDetails,
+} from "../services/blogService";
+
 import { IMAGE_BASE_URL } from "../services/api";
 
-const PRIMARY = "#581C87";
-const SECONDARY = "#9333EA";
-const PAGE_BG = "#FAF5FF";
-const LIGHT_PURPLE = "#EDE9FE";
-const TEXT = "#6B6375";
-const BORDER = "#DDD6FE";
+// DEFAULT DESIGN COLORS
+const DEFAULT_BLOG_DETAILS_COLORS = {
+  pageBackground: "#FAF5FF",
+
+  heroBackground:
+    "linear-gradient(135deg, #F3E8FF 0%, #EDE9FE 50%, #C084FC 100%)",
+
+  heroDecorCircleOne: "rgba(255,255,255,0.25)",
+  heroDecorCircleTwo: "rgba(147,51,234,0.10)",
+
+  heroBadgeBackground: "rgba(255,255,255,0.75)",
+  heroBadgeBorder: "rgba(255,255,255,0.9)",
+
+  heroIconColor: "#9333EA",
+  heroCategoryColor: "#581C87",
+  heroTitleColor: "#581C87",
+  heroDescriptionColor: "#6B537D",
+  heroAccentColor: "#9333EA",
+
+  loaderColor: "#9333EA",
+  loaderTextColor: "#581C87",
+
+  notFoundBackground: "#FFFFFF",
+  notFoundBorderColor: "#DDD6FE",
+  notFoundIconColor: "#C084FC",
+  notFoundHeadingColor: "#581C87",
+  notFoundTextColor: "#6B6375",
+  notFoundButtonBackground: "#9333EA",
+  notFoundButtonTextColor: "#FFFFFF",
+  notFoundButtonHoverColor: "#581C87",
+
+  backButtonColor: "#581C87",
+  backButtonHoverBackground: "#EDE9FE",
+
+  imageBackground: "#EDE9FE",
+  imageShadow: "0 15px 40px rgba(88,28,135,0.10)",
+
+  authorCardBackground: "#FFFFFF",
+  authorCardBorderColor: "#DDD6FE",
+  authorAvatarBackground: "#EDE9FE",
+  authorIconColor: "#9333EA",
+  authorNameColor: "#581C87",
+  authorLabelColor: "#6B6375",
+
+  publishedIconColor: "#9333EA",
+  publishedLabelColor: "#6B6375",
+  publishedDateColor: "#581C87",
+
+  articleCardBackground: "#FFFFFF",
+  articleCardBorderColor: "#DDD6FE",
+  articleIconBackground: "#EDE9FE",
+  articleIconColor: "#9333EA",
+  articleHeadingColor: "#581C87",
+  articleDividerColor: "#DDD6FE",
+  articleTextColor: "#6B6375",
+  articleThankYouColor: "#9333EA",
+
+  backToTopColor: "#581C87",
+  backToTopHoverBackground: "#EDE9FE",
+
+  bottomButtonBackground:
+    "linear-gradient(135deg, #9333EA, #7E22CE)",
+
+  bottomButtonTextColor: "#FFFFFF",
+
+  bottomButtonHoverBackground:
+    "linear-gradient(135deg, #7E22CE, #581C87)",
+
+  bottomButtonShadow: "0 7px 18px rgba(147,51,234,0.22)",
+  bottomButtonHoverShadow: "0 10px 22px rgba(88,28,135,0.25)",
+};
 
 const BlogDetails = () => {
   const navigate = useNavigate();
@@ -41,6 +110,12 @@ const BlogDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // DYNAMIC DESIGN SETTINGS
+  const [colors, setColors] = useState(
+    DEFAULT_BLOG_DETAILS_COLORS
+  );
+
+  // FETCH BLOG DETAILS
   useEffect(() => {
     const fetchBlogDetails = async () => {
       setLoading(true);
@@ -68,6 +143,26 @@ const BlogDetails = () => {
     }
   }, [slug]);
 
+  // FETCH BLOG DETAILS DESIGN SETTINGS
+  useEffect(() => {
+    const fetchBlogDetailsColors = async () => {
+      try {
+        const response = await getBlogSectionDetails();
+
+        if (response.success && response.blogDetailsSection) {
+          setColors({
+            ...DEFAULT_BLOG_DETAILS_COLORS,
+            ...response.blogDetailsSection,
+          });
+        }
+      } catch (err) {
+        console.error("Blog Details Settings Fetch Error:", err);
+      }
+    };
+
+    fetchBlogDetailsColors();
+  }, []);
+
   const getImageUrl = (image) => {
     if (!image) return "/placeholder-blog.jpg";
 
@@ -88,7 +183,7 @@ const BlogDetails = () => {
       <Box
         sx={{
           minHeight: "75vh",
-          bgcolor: PAGE_BG,
+          bgcolor: colors.pageBackground,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -99,13 +194,13 @@ const BlogDetails = () => {
         <CircularProgress
           size={42}
           sx={{
-            color: SECONDARY,
+            color: colors.loaderColor,
           }}
         />
 
         <Typography
           sx={{
-            color: PRIMARY,
+            color: colors.loaderTextColor,
             fontWeight: 600,
             fontSize: 14,
           }}
@@ -122,7 +217,7 @@ const BlogDetails = () => {
       <Box
         sx={{
           minHeight: "75vh",
-          bgcolor: PAGE_BG,
+          bgcolor: colors.pageBackground,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -136,15 +231,15 @@ const BlogDetails = () => {
             width: "100%",
             p: { xs: 3, md: 5 },
             textAlign: "center",
-            bgcolor: "#FFFFFF",
-            border: `1px solid ${BORDER}`,
+            bgcolor: colors.notFoundBackground,
+            border: `1px solid ${colors.notFoundBorderColor}`,
             borderRadius: 4,
           }}
         >
           <ArticleOutlined
             sx={{
               fontSize: 65,
-              color: "#C084FC",
+              color: colors.notFoundIconColor,
               mb: 2,
             }}
           />
@@ -152,7 +247,7 @@ const BlogDetails = () => {
           <Typography
             variant="h5"
             sx={{
-              color: PRIMARY,
+              color: colors.notFoundHeadingColor,
               fontWeight: 800,
               mb: 1.5,
             }}
@@ -162,7 +257,7 @@ const BlogDetails = () => {
 
           <Typography
             sx={{
-              color: TEXT,
+              color: colors.notFoundTextColor,
               fontSize: 14,
               lineHeight: 1.8,
               mb: 3,
@@ -175,15 +270,15 @@ const BlogDetails = () => {
             startIcon={<ArrowBack />}
             onClick={() => navigate("/blog")}
             sx={{
-              bgcolor: SECONDARY,
-              color: "#FFFFFF",
+              bgcolor: colors.notFoundButtonBackground,
+              color: colors.notFoundButtonTextColor,
               px: 3,
               py: 1.2,
               borderRadius: 2,
               fontWeight: 700,
               textTransform: "none",
               "&:hover": {
-                bgcolor: PRIMARY,
+                bgcolor: colors.notFoundButtonHoverColor,
               },
             }}
           >
@@ -198,7 +293,7 @@ const BlogDetails = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: PAGE_BG,
+        bgcolor: colors.pageBackground,
         overflow: "hidden",
       }}
     >
@@ -207,8 +302,7 @@ const BlogDetails = () => {
         sx={{
           position: "relative",
           overflow: "hidden",
-          background:
-            "linear-gradient(135deg, #F3E8FF 0%, #EDE9FE 50%, #C084FC 100%)",
+          background: colors.heroBackground,
           py: { xs: 7, md: 10 },
           px: 2,
         }}
@@ -220,7 +314,7 @@ const BlogDetails = () => {
             width: 250,
             height: 250,
             borderRadius: "50%",
-            bgcolor: "rgba(255,255,255,0.25)",
+            bgcolor: colors.heroDecorCircleOne,
             top: -100,
             right: -60,
           }}
@@ -232,7 +326,7 @@ const BlogDetails = () => {
             width: 170,
             height: 170,
             borderRadius: "50%",
-            bgcolor: "rgba(147,51,234,0.10)",
+            bgcolor: colors.heroDecorCircleTwo,
             bottom: -90,
             left: "8%",
           }}
@@ -259,8 +353,8 @@ const BlogDetails = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 1,
-                bgcolor: "rgba(255,255,255,0.75)",
-                border: "1px solid rgba(255,255,255,0.9)",
+                bgcolor: colors.heroBadgeBackground,
+                border: `1px solid ${colors.heroBadgeBorder}`,
                 borderRadius: 20,
                 px: 2.5,
                 py: 1,
@@ -268,14 +362,14 @@ const BlogDetails = () => {
             >
               <AutoAwesome
                 sx={{
-                  color: SECONDARY,
+                  color: colors.heroIconColor,
                   fontSize: 17,
                 }}
               />
 
               <Typography
                 sx={{
-                  color: PRIMARY,
+                  color: colors.heroCategoryColor,
                   fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: 1.8,
@@ -289,7 +383,7 @@ const BlogDetails = () => {
             <Typography
               variant="h1"
               sx={{
-                color: PRIMARY,
+                color: colors.heroTitleColor,
                 fontWeight: 900,
                 fontSize: {
                   xs: "2rem",
@@ -307,7 +401,7 @@ const BlogDetails = () => {
             {blog.description && (
               <Typography
                 sx={{
-                  color: "#6B537D",
+                  color: colors.heroDescriptionColor,
                   maxWidth: 700,
                   mx: "auto",
                   lineHeight: 1.9,
@@ -326,7 +420,7 @@ const BlogDetails = () => {
                 width: 60,
                 height: 4,
                 borderRadius: 5,
-                bgcolor: SECONDARY,
+                bgcolor: colors.heroAccentColor,
                 mt: 1,
               }}
             />
@@ -347,7 +441,7 @@ const BlogDetails = () => {
             onClick={() => navigate("/blog")}
             sx={{
               mb: 3,
-              color: PRIMARY,
+              color: colors.backButtonColor,
               fontWeight: 700,
               fontSize: 13,
               textTransform: "none",
@@ -355,7 +449,7 @@ const BlogDetails = () => {
               px: 2,
               py: 1,
               "&:hover": {
-                bgcolor: LIGHT_PURPLE,
+                bgcolor: colors.backButtonHoverBackground,
               },
             }}
           >
@@ -369,8 +463,8 @@ const BlogDetails = () => {
               width: "100%",
               overflow: "hidden",
               borderRadius: { xs: 3, md: 4 },
-              bgcolor: LIGHT_PURPLE,
-              boxShadow: "0 15px 40px rgba(88,28,135,0.10)",
+              bgcolor: colors.imageBackground,
+              boxShadow: colors.imageShadow,
               mb: 4,
             }}
           >
@@ -400,8 +494,8 @@ const BlogDetails = () => {
             elevation={0}
             sx={{
               p: { xs: 2, md: 2.5 },
-              bgcolor: "#FFFFFF",
-              border: `1px solid ${BORDER}`,
+              bgcolor: colors.authorCardBackground,
+              border: `1px solid ${colors.authorCardBorderColor}`,
               borderRadius: 3,
               mb: 4,
             }}
@@ -428,7 +522,7 @@ const BlogDetails = () => {
                     width: 52,
                     height: 52,
                     borderRadius: "50%",
-                    bgcolor: LIGHT_PURPLE,
+                    bgcolor: colors.authorAvatarBackground,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -436,7 +530,7 @@ const BlogDetails = () => {
                 >
                   <Person
                     sx={{
-                      color: SECONDARY,
+                      color: colors.authorIconColor,
                       fontSize: 28,
                     }}
                   />
@@ -445,7 +539,7 @@ const BlogDetails = () => {
                 <Box>
                   <Typography
                     sx={{
-                      color: PRIMARY,
+                      color: colors.authorNameColor,
                       fontSize: 14,
                       fontWeight: 800,
                     }}
@@ -455,7 +549,7 @@ const BlogDetails = () => {
 
                   <Typography
                     sx={{
-                      color: TEXT,
+                      color: colors.authorLabelColor,
                       fontSize: 12,
                     }}
                   >
@@ -474,7 +568,7 @@ const BlogDetails = () => {
               >
                 <CalendarMonth
                   sx={{
-                    color: SECONDARY,
+                    color: colors.publishedIconColor,
                     fontSize: 19,
                   }}
                 />
@@ -482,7 +576,7 @@ const BlogDetails = () => {
                 <Box>
                   <Typography
                     sx={{
-                      color: TEXT,
+                      color: colors.publishedLabelColor,
                       fontSize: 11,
                     }}
                   >
@@ -491,7 +585,7 @@ const BlogDetails = () => {
 
                   <Typography
                     sx={{
-                      color: PRIMARY,
+                      color: colors.publishedDateColor,
                       fontSize: 13,
                       fontWeight: 700,
                     }}
@@ -512,8 +606,8 @@ const BlogDetails = () => {
                 sm: 3.5,
                 md: 5,
               },
-              bgcolor: "#FFFFFF",
-              border: `1px solid ${BORDER}`,
+              bgcolor: colors.articleCardBackground,
+              border: `1px solid ${colors.articleCardBorderColor}`,
               borderRadius: 4,
             }}
           >
@@ -531,7 +625,7 @@ const BlogDetails = () => {
                   width: 45,
                   height: 45,
                   borderRadius: 2.5,
-                  bgcolor: LIGHT_PURPLE,
+                  bgcolor: colors.articleIconBackground,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -539,7 +633,7 @@ const BlogDetails = () => {
               >
                 <ArticleOutlined
                   sx={{
-                    color: SECONDARY,
+                    color: colors.articleIconColor,
                     fontSize: 25,
                   }}
                 />
@@ -548,7 +642,7 @@ const BlogDetails = () => {
               <Typography
                 variant="h5"
                 sx={{
-                  color: PRIMARY,
+                  color: colors.articleHeadingColor,
                   fontWeight: 800,
                   fontSize: {
                     xs: 20,
@@ -562,7 +656,7 @@ const BlogDetails = () => {
 
             <Divider
               sx={{
-                borderColor: BORDER,
+                borderColor: colors.articleDividerColor,
                 mb: 3,
               }}
             />
@@ -570,7 +664,7 @@ const BlogDetails = () => {
             {/* ARTICLE TEXT */}
             <Typography
               sx={{
-                color: TEXT,
+                color: colors.articleTextColor,
                 fontSize: {
                   xs: 14,
                   md: 16,
@@ -586,7 +680,7 @@ const BlogDetails = () => {
             {/* ARTICLE FOOTER */}
             <Divider
               sx={{
-                borderColor: BORDER,
+                borderColor: colors.articleDividerColor,
                 mt: 4,
                 mb: 3,
               }}
@@ -603,7 +697,7 @@ const BlogDetails = () => {
             >
               <Typography
                 sx={{
-                  color: SECONDARY,
+                  color: colors.articleThankYouColor,
                   fontSize: 12,
                   fontWeight: 700,
                 }}
@@ -613,14 +707,16 @@ const BlogDetails = () => {
 
               <Button
                 endIcon={<ArrowUpward />}
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }
                 sx={{
-                  color: PRIMARY,
+                  color: colors.backToTopColor,
                   fontSize: 12,
                   fontWeight: 700,
                   textTransform: "none",
                   "&:hover": {
-                    bgcolor: LIGHT_PURPLE,
+                    bgcolor: colors.backToTopHoverBackground,
                   },
                 }}
               >
@@ -642,22 +738,20 @@ const BlogDetails = () => {
               startIcon={<ArrowBack />}
               onClick={() => navigate("/blog")}
               sx={{
-                background:
-                  "linear-gradient(135deg, #9333EA, #7E22CE)",
-                color: "#FFFFFF",
+                background: colors.bottomButtonBackground,
+                color: colors.bottomButtonTextColor,
                 px: 4,
                 py: 1.4,
                 borderRadius: 2.5,
                 fontWeight: 800,
                 fontSize: 14,
                 textTransform: "none",
-                boxShadow: "0 7px 18px rgba(147,51,234,0.22)",
+                boxShadow: colors.bottomButtonShadow,
                 transition: "all 0.25s ease",
                 "&:hover": {
-                  background:
-                    "linear-gradient(135deg, #7E22CE, #581C87)",
+                  background: colors.bottomButtonHoverBackground,
                   transform: "translateY(-3px)",
-                  boxShadow: "0 10px 22px rgba(88,28,135,0.25)",
+                  boxShadow: colors.bottomButtonHoverShadow,
                 },
               }}
             >

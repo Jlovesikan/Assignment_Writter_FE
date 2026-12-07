@@ -62,8 +62,13 @@ const HeroSection = () => {
             position: "relative",
             overflow: "hidden",
             borderRadius: { xs: 3, md: 5 },
-            background:
-              "linear-gradient(125deg, #F5EDFF 0%, #E9D5FF 48%, #F8F3FF 100%)",
+            background: `linear-gradient(125deg, ${
+              hero[0]?.backgroundGradientStart || "#F5EDFF"
+            } 0%, ${
+              hero[0]?.backgroundGradientEnd || "#E9D5FF"
+            } 48%, ${
+              hero[0]?.backgroundColor || "#F8F3FF"
+            } 100%)`,
             border: "1px solid rgba(168, 85, 247, 0.18)",
             boxShadow: "0 18px 50px rgba(88, 28, 135, 0.09)",
             px: { xs: 2.5, sm: 4, md: 6 },
@@ -85,7 +90,9 @@ const HeroSection = () => {
               width: 220,
               height: 220,
               borderRadius: "50%",
-              bgcolor: "rgba(192,132,252,0.12)",
+              bgcolor: hero[0]?.decorationColor
+                ? `${hero[0].decorationColor}20`
+                : "rgba(192,132,252,0.12)",
               bottom: -130,
               left: "35%",
               pointerEvents: "none",
@@ -133,11 +140,11 @@ const HeroSection = () => {
                 container
                 spacing={{ xs: 4, md: 5 }}
                 key={item._id}
-                sx={{ 
+                sx={{
                   position: "relative",
-                   zIndex: 1,
-                   display:"flex",
-                    alignItems:"center",
+                  zIndex: 1,
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
                 {/* LEFT CONTENT */}
@@ -164,20 +171,20 @@ const HeroSection = () => {
                     >
                       <AutoAwesome
                         sx={{
-                          color: "#9333EA",
+                          color: item.subtitleColor || "#9333EA",
                           fontSize: 17,
                         }}
                       />
 
                       <Typography
                         sx={{
-                          color: "#7E22CE",
+                          color: item.subtitleColor || "#7E22CE",
                           fontSize: "0.76rem",
                           fontWeight: 800,
                           letterSpacing: 1,
                         }}
                       >
-                        QUALITY WORK. ON TIME.
+                        {item.subtitle || "QUALITY WORK. ON TIME."}
                       </Typography>
                     </Box>
 
@@ -185,7 +192,7 @@ const HeroSection = () => {
                     <Typography
                       variant="h1"
                       sx={{
-                        color: "#3B0764",
+                        color: item.titleColor || "#3B0764",
                         fontWeight: 800,
                         fontSize: {
                           xs: "2.15rem",
@@ -199,13 +206,13 @@ const HeroSection = () => {
                         wordBreak: "break-word",
                       }}
                     >
-                      {item.title}
+                      {item.title || "Professional Assignment Writing Service"}
                     </Typography>
 
                     {/* DESCRIPTION */}
                     <Typography
                       sx={{
-                        color: "#6B21A8",
+                        color: item.descriptionColor || "#6B21A8",
                         fontSize: {
                           xs: "0.95rem",
                           sm: "1.02rem",
@@ -218,7 +225,8 @@ const HeroSection = () => {
                         whiteSpace: "pre-line",
                       }}
                     >
-                      {item.description}
+                      {item.description ||
+                        "Get professional assignment writing support with quality work, timely delivery and reliable academic assistance."}
                     </Typography>
 
                     {/* CTA BUTTON */}
@@ -238,8 +246,8 @@ const HeroSection = () => {
                         variant="contained"
                         endIcon={<ArrowForward />}
                         sx={{
-                          bgcolor: "#9333EA",
-                          color: "#FFFFFF",
+                          bgcolor: item.buttonColor || "#9333EA",
+                          color: item.buttonTextColor || "#FFFFFF",
                           px: 3.5,
                           py: 1.5,
                           borderRadius: 2.5,
@@ -251,7 +259,7 @@ const HeroSection = () => {
                           transition: "all 0.25s ease",
 
                           "&:hover": {
-                            bgcolor: "#7E22CE",
+                            bgcolor: item.buttonHoverColor || "#7E22CE",
                             transform: "translateY(-3px)",
                             boxShadow:
                               "0 12px 25px rgba(147, 51, 234, 0.30)",
@@ -296,7 +304,9 @@ const HeroSection = () => {
                           height: "80%",
                           top: 0,
                           right: 0,
-                          bgcolor: "rgba(168,85,247,0.18)",
+                          bgcolor: item.decorationColor
+                            ? `${item.decorationColor}30`
+                            : "rgba(168,85,247,0.18)",
                           borderRadius: 5,
                           transform: "rotate(4deg)",
                         }}

@@ -29,4 +29,18 @@ export const createTestimonial = async (testimonialData) => {
   }
 };
 
+// Get testimonial section settings
+export const getTestimonialSection = async () => {
+  try {
+    const response = await api.get("/testimonialSection/fetch");
+    return response.data;
+  } catch (error) {
+    console.error(
+      "Get Testimonial Section Error:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
+
 export default getTestimonials;

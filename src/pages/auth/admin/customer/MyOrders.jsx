@@ -399,7 +399,14 @@ export default function Myorders() {
             }}
           >
             <Box>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack 
+              direction="row" 
+              spacing={1} 
+              sx={{
+                display:"flex",
+                alignItems:"center",
+              }}
+              >
                 <Avatar
                   sx={{
                     bgcolor: "rgba(255,255,255,0.18)",
@@ -597,7 +604,14 @@ export default function Myorders() {
             }}
           >
             <Box>
-              <Stack direction="row" spacing={1} alignItems="center">
+                <Stack 
+                direction="row" 
+                sx={{
+                    display:"flex",
+                    alignItems:"center",
+                  }} 
+                spacing={1}
+                >
                 <Avatar
                   sx={{
                     bgcolor: "#F3E8FF",
@@ -803,11 +817,14 @@ export default function Myorders() {
                             {order.title || "Untitled Order"}
                           </Typography>
 
-                          <Stack
-                            direction="row"
-                            spacing={0.6}
-                            alignItems="center"
-                            sx={{ mt: 0.6 }}
+                            <Stack 
+                          direction="row" 
+                          sx={{
+                              display:"flex",
+                              alignItems:"center",
+                              mt:0.6,
+                            }} 
+                          spacing={1}
                           >
                             <CalendarMonth
                               sx={{ fontSize: 13, color: "#A78BB9" }}
@@ -986,7 +1003,14 @@ export default function Myorders() {
           }}
         >
           <DialogTitle sx={{ pb: 1 }}>
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack 
+            direction="row" 
+            sx={{
+                display:"flex",
+                alignItems:"center",
+              }} 
+            spacing={1}
+            >
               <Avatar
                 sx={{
                   bgcolor: "#FEE2E2",

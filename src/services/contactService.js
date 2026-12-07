@@ -4,7 +4,7 @@ import api from "./api";
 // Get Contact Section
 export const getContactSection = async () => {
   try {
-    const response = await api.get("/contact/section");
+    const response = await api.get("/contactSection/fetch");
     return response.data;
   } catch (error) {
     console.error(

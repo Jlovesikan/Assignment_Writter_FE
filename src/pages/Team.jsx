@@ -31,24 +31,60 @@ import {
   AutoAwesome,
 } from "@mui/icons-material";
 
-import getTeam from "../services/teamService";
+import {getTeam} from "../services/teamService";
+import {getTeamSection} from "../services/teamService";
 import { IMAGE_BASE_URL } from "../services/api";
 
-const PRIMARY = "#581C87";
-const SECONDARY = "#9333EA";
-const ACCENT = "#A855F7";
-const PAGE_BG = "#FAF5FF";
-const LIGHT_PURPLE = "#EDE9FE";
-const BORDER = "#DDD6FE";
-const TEXT = "#6B6375";
+const DEFAULT_TEAM_COLORS = {
+  pageBackground: "#FAF5FF",
+  heroBackground: "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 45%, #C084FC 100%)",
+  heroBadgeBackground: "rgba(255,255,255,0.65)",
+  heroBadgeBorder: "rgba(255,255,255,0.8)",
+  heroLabelColor: "#9333EA",
+  heroTitleColor: "#581C87",
+  heroDescriptionColor: "#685477",
+  heroHighlightBackground: "rgba(255,255,255,0.45)",
+  heroHighlightBorder: "rgba(255,255,255,0.7)",
+  heroHighlightTextColor: "#581C87",
+  sectionBackground: "#FAF5FF",
+  sectionLabelColor: "#9333EA",
+  sectionHeadingColor: "#581C87",
+  sectionDescriptionColor: "#6B6375",
+  sectionAccentColor: "linear-gradient(90deg, #A855F7, #D8B4FE)",
+  cardBackgroundColor: "#FFFFFF",
+  cardBorderColor: "#F0E7FA",
+  cardHoverBorderColor: "#D8B4FE",
+  cardNameColor: "#581C87",
+  designationBackgroundColor: "#EDE9FE",
+  designationTextColor: "#9333EA",
+  bioTextColor: "#6B6375",
+  imageBackgroundColor: "#EDE9FE",
+  socialIconBackgroundColor: "#F3E8FF",
+  socialIconColor: "#A855F7",
+  primaryColor: "#581C87",
+  secondaryColor: "#9333EA",
+  accentColor: "#A855F7",
+  lightBackgroundColor: "#EDE9FE",
+  borderColor: "#DDD6FE",
+  dividerColor: "#DDD6FE",
+  buttonTextColor: "#FFFFFF",
+  dialogBackgroundColor: "#FAF5FF",
+  dialogHeaderBackground: "linear-gradient(135deg, #E9D5FF, #C084FC)",
+  dialogTitleColor: "#581C87",
+  dialogTextColor: "#6B6375",
+  emptyStateIconColor: "#C084FC",
+};
 
 const Team = () => {
   const [team, setTeam] = useState([]);
+  const [teamSettings, setTeamSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [selectedMember, setSelectedMember] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
+
+  const colors = { ...DEFAULT_TEAM_COLORS, ...(teamSettings || {}) };
 
   useEffect(() => {
     const fetchTeam = async () => {
@@ -56,12 +92,27 @@ const Team = () => {
         setLoading(true);
         setError("");
 
-        const data = await getTeam();
+        const [teamResult, settingsResult] = await Promise.allSettled([
+          getTeam(),
+          getTeamSection(),
+        ]);
 
-        if (data.success) {
-          setTeam(Array.isArray(data.getteam) ? data.getteam : []);
+        if (teamResult.status === "fulfilled") {
+          const data = teamResult.value;
+          if (data.success) {
+            setTeam(Array.isArray(data.getteam) ? data.getteam : []);
+          } else {
+            setError("Unable to load team members");
+          }
         } else {
           setError("Unable to load team members");
+        }
+
+        if (settingsResult.status === "fulfilled") {
+          const settingsData = settingsResult.value;
+          if (settingsData.success && settingsData.teamSection) {
+            setTeamSettings(settingsData.teamSection);
+          }
         }
       } catch {
         setError("Unable to load team members");
@@ -99,11 +150,11 @@ const Team = () => {
           aria-label="Facebook"
           onClick={(event) => event.stopPropagation()}
           sx={{
-            color: "#A855F7",
-            backgroundColor: "#F3E8FF",
+            color: colors.socialIconColor,
+            backgroundColor: colors.socialIconBackgroundColor,
             transition: "all 0.3s ease",
             "&:hover": {
-              color: "#FFFFFF",
+              color: colors.cardBackgroundColor,
               backgroundColor: "#1877F2",
               transform: "translateY(-4px)",
             },
@@ -122,11 +173,11 @@ const Team = () => {
           aria-label="LinkedIn"
           onClick={(event) => event.stopPropagation()}
           sx={{
-            color: "#A855F7",
-            backgroundColor: "#F3E8FF",
+            color: colors.socialIconColor,
+            backgroundColor: colors.socialIconBackgroundColor,
             transition: "all 0.3s ease",
             "&:hover": {
-              color: "#FFFFFF",
+              color: colors.cardBackgroundColor,
               backgroundColor: "#0A66C2",
               transform: "translateY(-4px)",
             },
@@ -145,11 +196,11 @@ const Team = () => {
           aria-label="Twitter"
           onClick={(event) => event.stopPropagation()}
           sx={{
-            color: "#A855F7",
-            backgroundColor: "#F3E8FF",
+            color: colors.socialIconColor,
+            backgroundColor: colors.socialIconBackgroundColor,
             transition: "all 0.3s ease",
             "&:hover": {
-              color: "#FFFFFF",
+              color: colors.cardBackgroundColor,
               backgroundColor: "#1DA1F2",
               transform: "translateY(-4px)",
             },
@@ -168,11 +219,11 @@ const Team = () => {
           aria-label="Instagram"
           onClick={(event) => event.stopPropagation()}
           sx={{
-            color: "#A855F7",
-            backgroundColor: "#F3E8FF",
+            color: colors.socialIconColor,
+            backgroundColor: colors.socialIconBackgroundColor,
             transition: "all 0.3s ease",
             "&:hover": {
-              color: "#FFFFFF",
+              color: colors.cardBackgroundColor,
               background:
                 "linear-gradient(45deg, #FCAF45, #DD2A7B, #8134AF)",
               transform: "translateY(-4px)",
@@ -188,7 +239,7 @@ const Team = () => {
   return (
     <Box
       sx={{
-        backgroundColor: PAGE_BG,
+        backgroundColor: colors.pageBackground,
         minHeight: "100vh",
         overflow: "hidden",
       }}
@@ -199,7 +250,7 @@ const Team = () => {
           position: "relative",
           overflow: "hidden",
           background:
-            "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 45%, #C084FC 100%)",
+            colors.heroBackground,
           py: { xs: 8, sm: 10, md: 12 },
         }}
       >
@@ -207,27 +258,26 @@ const Team = () => {
         <Box
           sx={{
             position: "absolute",
-            width: { xs: 180, md: 300 },
-            height: { xs: 180, md: 300 },
+            width: 260,
+            height: 260,
             borderRadius: "50%",
-            backgroundColor: "rgba(255,255,255,0.20)",
+            bgcolor: colors.heroDecorCircleOne,
             top: -100,
-            left: -70,
+            right: -60,
           }}
         />
 
         <Box
           sx={{
             position: "absolute",
-            width: { xs: 200, md: 350 },
-            height: { xs: 200, md: 350 },
+            width: 180,
+            height: 180,
             borderRadius: "50%",
-            backgroundColor: "rgba(147,51,234,0.10)",
-            bottom: -180,
-            right: -70,
+            bgcolor: colors.heroDecorCircleTwo,
+            bottom: -90,
+            left: "8%",
           }}
         />
-
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
           <Box
             sx={{
@@ -245,16 +295,16 @@ const Team = () => {
                 px: 2.5,
                 py: 1,
                 borderRadius: 10,
-                backgroundColor: "rgba(255,255,255,0.65)",
-                border: "1px solid rgba(255,255,255,0.8)",
+                backgroundColor: colors.heroBadgeBackground,
+                border: `1px solid ${colors.heroBadgeBorder}`,
                 mb: 3,
               }}
             >
-              <Groups sx={{ color: SECONDARY, fontSize: 19 }} />
+              <Groups sx={{ color: colors.heroLabelColor, fontSize: 19 }} />
 
               <Typography
                 sx={{
-                  color: SECONDARY,
+                  color: colors.heroLabelColor,
                   fontSize: "0.78rem",
                   fontWeight: 800,
                   letterSpacing: 2,
@@ -267,7 +317,7 @@ const Team = () => {
             <Typography
               variant="h2"
               sx={{
-                color: PRIMARY,
+                color: colors.heroTitleColor,
                 fontWeight: 800,
                 fontSize: {
                   xs: "2.2rem",
@@ -283,7 +333,7 @@ const Team = () => {
 
             <Typography
               sx={{
-                color: "#685477",
+                color: colors.heroDescriptionColor,
                 maxWidth: 680,
                 mx: "auto",
                 fontSize: { xs: "0.95rem", md: "1.08rem" },
@@ -311,15 +361,15 @@ const Team = () => {
                   px: 3,
                   py: 1.4,
                   borderRadius: 3,
-                  backgroundColor: "rgba(255,255,255,0.45)",
-                  border: "1px solid rgba(255,255,255,0.7)",
+                  backgroundColor: colors.heroHighlightBackground,
+                  border: `1px solid ${colors.heroHighlightBorder}`,
                 }}
               >
-                <AutoAwesome sx={{ color: PRIMARY, fontSize: 19 }} />
+                <AutoAwesome sx={{ color: colors.heroHighlightTextColor, fontSize: 19 }} />
 
                 <Typography
                   sx={{
-                    color: PRIMARY,
+                    color: colors.heroHighlightTextColor,
                     fontWeight: 700,
                     fontSize: "0.9rem",
                   }}
@@ -336,6 +386,7 @@ const Team = () => {
       <Box
         sx={{
           py: { xs: 7, md: 11 },
+          backgroundColor: colors.sectionBackground,
         }}
       >
         <Container maxWidth="lg">
@@ -350,7 +401,7 @@ const Team = () => {
           >
             <Typography
               sx={{
-                color: SECONDARY,
+                color: colors.sectionLabelColor,
                 fontWeight: 800,
                 letterSpacing: 2,
                 fontSize: "0.8rem",
@@ -363,7 +414,7 @@ const Team = () => {
             <Typography
               variant="h3"
               sx={{
-                color: PRIMARY,
+                color: colors.sectionHeadingColor,
                 fontWeight: 800,
                 fontSize: { xs: "1.8rem", sm: "2.2rem", md: "2.7rem" },
                 mb: 2,
@@ -374,7 +425,7 @@ const Team = () => {
 
             <Typography
               sx={{
-                color: TEXT,
+                color: colors.sectionDescriptionColor,
                 fontSize: { xs: "0.9rem", md: "1rem" },
                 lineHeight: 1.9,
               }}
@@ -390,7 +441,7 @@ const Team = () => {
                 height: 5,
                 borderRadius: 5,
                 background:
-                  "linear-gradient(90deg, #A855F7, #D8B4FE)",
+                  colors.sectionAccentColor,
                 mx: "auto",
                 mt: 3,
               }}
@@ -406,8 +457,8 @@ const Team = () => {
                     sx={{
                       borderRadius: 4,
                       overflow: "hidden",
-                      backgroundColor: "#FFFFFF",
-                      border: `1px solid ${BORDER}`,
+                      backgroundColor: colors.cardBackgroundColor,
+                      border: `1px solid ${colors.borderColor}`,
                     }}
                   >
                     <Skeleton
@@ -456,14 +507,14 @@ const Team = () => {
                 textAlign: "center",
                 py: 7,
                 px: 2,
-                backgroundColor: "#FFFFFF",
-                border: `1px solid ${BORDER}`,
+                backgroundColor: colors.cardBackgroundColor,
+                border: `1px solid ${colors.borderColor}`,
                 borderRadius: 4,
               }}
             >
               <Typography
                 sx={{
-                  color: PRIMARY,
+                  color: colors.primaryColor,
                   fontWeight: 800,
                   fontSize: "1.2rem",
                   mb: 1,
@@ -472,7 +523,7 @@ const Team = () => {
                 Oops! Something went wrong.
               </Typography>
 
-              <Typography sx={{ color: TEXT, mb: 3 }}>
+              <Typography sx={{ color: colors.sectionDescriptionColor, mb: 3 }}>
                 {error}
               </Typography>
 
@@ -483,11 +534,11 @@ const Team = () => {
                   px: 3,
                   py: 1.2,
                   borderRadius: 2.5,
-                  backgroundColor: ACCENT,
+                  backgroundColor: colors.accentColor,
                   fontWeight: 700,
                   textTransform: "none",
                   "&:hover": {
-                    backgroundColor: SECONDARY,
+                    backgroundColor: colors.secondaryColor,
                   },
                 }}
               >
@@ -502,21 +553,21 @@ const Team = () => {
                 py: 7,
                 px: 2,
                 borderRadius: 4,
-                backgroundColor: "#FFFFFF",
-                border: `1px solid ${BORDER}`,
+                backgroundColor: colors.cardBackgroundColor,
+                border: `1px solid ${colors.borderColor}`,
               }}
             >
               <Groups
                 sx={{
                   fontSize: 55,
-                  color: "#C084FC",
+                  color: colors.emptyStateIconColor,
                   mb: 1,
                 }}
               />
 
               <Typography
                 sx={{
-                  color: PRIMARY,
+                  color: colors.primaryColor,
                   fontWeight: 700,
                   fontSize: "1.15rem",
                   mb: 1,
@@ -525,7 +576,7 @@ const Team = () => {
                 Our Team Is Growing!
               </Typography>
 
-              <Typography sx={{ color: TEXT }}>
+              <Typography sx={{ color: colors.sectionDescriptionColor }}>
                 No team members are available at the moment.
               </Typography>
             </Box>
@@ -545,14 +596,14 @@ const Team = () => {
                       flexDirection: "column",
                       borderRadius: 4,
                       overflow: "hidden",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #F0E7FA",
+                      backgroundColor: colors.cardBackgroundColor,
+                      border: `1px solid ${colors.cardBorderColor}`,
                       boxShadow: "0 5px 25px rgba(88,28,135,0.06)",
                       cursor: "pointer",
                       transition: "all 0.35s ease",
                       "&:hover": {
                         transform: "translateY(-9px)",
-                        borderColor: "#D8B4FE",
+                        borderColor: colors.cardHoverBorderColor,
                         boxShadow:
                           "0 18px 40px rgba(88,28,135,0.14)",
                       },
@@ -564,7 +615,7 @@ const Team = () => {
                         position: "relative",
                         overflow: "hidden",
                         height: { xs: 250, sm: 260, md: 280 },
-                        backgroundColor: LIGHT_PURPLE,
+                        backgroundColor: colors.imageBackgroundColor,
                       }}
                     >
                       <CardMedia
@@ -609,7 +660,7 @@ const Team = () => {
                       <Typography
                         variant="h6"
                         sx={{
-                          color: PRIMARY,
+                          color: colors.cardNameColor,
                           fontWeight: 800,
                           fontSize: "1.2rem",
                           mb: 0.7,
@@ -627,13 +678,13 @@ const Team = () => {
                           px: 2,
                           py: 0.7,
                           borderRadius: 5,
-                          backgroundColor: LIGHT_PURPLE,
+                          backgroundColor: colors.designationBackgroundColor,
                           mb: 2,
                         }}
                       >
                         <Typography
                           sx={{
-                            color: SECONDARY,
+                            color: colors.designationTextColor,
                             fontWeight: 700,
                             fontSize: "0.82rem",
                           }}
@@ -644,7 +695,7 @@ const Team = () => {
 
                       <Typography
                         sx={{
-                          color: TEXT,
+                          color: colors.bioTextColor,
                           fontSize: "0.9rem",
                           lineHeight: 1.85,
                           display: "-webkit-box",
@@ -666,7 +717,7 @@ const Team = () => {
                           alignItems: "center",
                           gap: 1.2,
                           pt: 2,
-                          borderTop: `1px solid ${BORDER}`,
+                          borderTop: `1px solid ${colors.dividerColor}`,
                         }}
                       >
                         {socialLinks(member)}
@@ -679,13 +730,13 @@ const Team = () => {
                           openMemberDetails(member);
                         }}
                         sx={{
-                          color: SECONDARY,
+                          color: colors.secondaryColor,
                           fontWeight: 700,
                           textTransform: "none",
                           mt: 1.5,
                           "&:hover": {
-                            color: PRIMARY,
-                            backgroundColor: LIGHT_PURPLE,
+                            color: colors.primaryColor,
+                            backgroundColor: colors.lightBackgroundColor,
                           },
                         }}
                       >
@@ -714,8 +765,8 @@ const Team = () => {
             sx: {
               borderRadius: 4,
               overflow: "hidden",
-              backgroundColor: PAGE_BG,
-              border: `1px solid ${BORDER}`,
+              backgroundColor: colors.dialogBackgroundColor,
+              border: `1px solid ${colors.borderColor}`,
               boxShadow: "0 20px 55px rgba(88,28,135,0.18)",
             },
           },
@@ -724,9 +775,8 @@ const Team = () => {
         {/* Dialog Header */}
         <DialogTitle
           sx={{
-            background:
-              "linear-gradient(135deg, #E9D5FF, #C084FC)",
-            color: PRIMARY,
+            background: colors.dialogHeaderBackground,
+            color: colors.dialogTitleColor,
             fontWeight: 800,
             py: 2.5,
             position: "relative",
@@ -740,9 +790,9 @@ const Team = () => {
               position: "absolute",
               right: 2,
               top: 17,
-              color: PRIMARY,
+              color: colors.primaryColor,
               "&:hover": {
-                backgroundColor: "rgba(255,255,255,0.45)",
+                backgroundColor: colors.heroHighlightBackground,
               },
             }}
           >
@@ -762,9 +812,9 @@ const Team = () => {
                   height: 135,
                   mx: "auto",
                   my: 2,
-                  border: "5px solid #FFFFFF",
+                  border: `5px solid ${colors.cardBackgroundColor}`,
                   boxShadow: "0 5px 22px rgba(88,28,135,0.15)",
-                  backgroundColor: LIGHT_PURPLE,
+                  backgroundColor: colors.imageBackgroundColor,
                 }}
               />
 
@@ -772,7 +822,7 @@ const Team = () => {
               <Typography
                 variant="h5"
                 sx={{
-                  color: PRIMARY,
+                  color: colors.dialogTitleColor,
                   fontWeight: 800,
                   textAlign: "center",
                   mb: 1,
@@ -792,7 +842,7 @@ const Team = () => {
               >
                 <Box
                   sx={{
-                    backgroundColor: LIGHT_PURPLE,
+                    backgroundColor: colors.designationBackgroundColor,
                     px: 2.5,
                     py: 0.8,
                     borderRadius: 5,
@@ -800,7 +850,7 @@ const Team = () => {
                 >
                   <Typography
                     sx={{
-                      color: SECONDARY,
+                      color: colors.designationTextColor,
                       fontWeight: 700,
                       fontSize: "0.9rem",
                     }}
@@ -813,15 +863,15 @@ const Team = () => {
               {/* Bio */}
               <Box
                 sx={{
-                  backgroundColor: "#FFFFFF",
-                  border: `1px solid ${BORDER}`,
+                  backgroundColor: colors.cardBackgroundColor,
+                  border: `1px solid ${colors.borderColor}`,
                   borderRadius: 3,
                   p: 2.5,
                 }}
               >
                 <Typography
                   sx={{
-                    color: PRIMARY,
+                    color: colors.primaryColor,
                     fontWeight: 800,
                     textAlign: "center",
                     mb: 1,
@@ -832,7 +882,7 @@ const Team = () => {
 
                 <Typography
                   sx={{
-                    color: TEXT,
+                    color: colors.dialogTextColor,
                     fontSize: "0.93rem",
                     lineHeight: 1.9,
                     textAlign: "center",
@@ -846,7 +896,7 @@ const Team = () => {
               {/* Social Links */}
               <Typography
                 sx={{
-                  color: PRIMARY,
+                  color: colors.primaryColor,
                   fontWeight: 700,
                   textAlign: "center",
                   mt: 3,
@@ -884,11 +934,12 @@ const Team = () => {
               minWidth: 120,
               py: 1,
               borderRadius: 2.5,
-              backgroundColor: ACCENT,
+              backgroundColor: colors.accentColor,
+              color: colors.buttonTextColor,
               fontWeight: 700,
               textTransform: "none",
               "&:hover": {
-                backgroundColor: SECONDARY,
+                backgroundColor: colors.secondaryColor,
               },
             }}
           >

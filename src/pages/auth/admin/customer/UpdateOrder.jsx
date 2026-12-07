@@ -371,7 +371,15 @@ function UpdateOrderForm({
           flexShrink: 0,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+         <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{ 
+                  display:"flex",
+                  alignItems:"center",
+                  
+                }}
+          >
           <Avatar
             sx={{
               bgcolor: "rgba(255,255,255,0.18)",
@@ -460,9 +468,12 @@ function UpdateOrderForm({
             >
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 2.5 }}
+                sx={{ 
+                  mb: 2.5,
+                  display:"flex",
+                  alignItems:"center",
+                }}
               >
                 <Avatar
                   sx={{
@@ -525,11 +536,14 @@ function UpdateOrderForm({
                 bgcolor: "#FFFFFF",
               }}
             >
-              <Stack
+               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 2.5 }}
+                sx={{ 
+                  mb: 2.5,
+                  display:"flex",
+                  alignItems:"center",
+                }}
               >
                 <Avatar
                   sx={{
@@ -607,17 +621,23 @@ function UpdateOrderForm({
                 bgcolor: "#FFFFFF",
               }}
             >
-              <Stack
+               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 2.5 }}
+                spacing={1}
+                sx={{ 
+                  mb: 2.5,
+                  display:"flex",
+                  alignItems:"center",
+                }}
               >
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={1}
-                >
+                 <Stack
+                direction="row"
+                spacing={1}
+                sx={{ 
+                  display:"flex",
+                  alignItems:"center",
+                }}
+              >
                   <Avatar
                     sx={{
                       width: 34,

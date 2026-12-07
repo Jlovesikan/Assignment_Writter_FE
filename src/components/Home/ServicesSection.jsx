@@ -17,31 +17,44 @@ import {
   ArrowOutward,
 } from "@mui/icons-material";
 
-import { getServices } from "../../services/serviceService.js";
+import {
+  getServices,
+  getServiceSection,
+} from "../../services/serviceService.js";
 
 const ServicesSection = () => {
   const [services, setServices] = useState([]);
+  const [section, setSection] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchServiceData = async () => {
       try {
-        const data = await getServices();
-        setServices(data.services || data.data || []);
+        const [servicesData, sectionData] = await Promise.all([
+          getServices(),
+          getServiceSection(),
+        ]);
+
+        setServices(
+          servicesData.services || servicesData.data || []
+        );
+
+        setSection(sectionData.serviceSection || {});
       } catch (error) {
-        console.error("Error fetching services:", error);
+        console.error("Error fetching service data:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchServices();
+    fetchServiceData();
   }, []);
 
   const getImageUrl = (image) => {
     if (!image) return "";
 
     const formattedImage = image.replace(/\\/g, "/");
+
     return `http://localhost:5000/${formattedImage}`;
   };
 
@@ -50,8 +63,13 @@ const ServicesSection = () => {
       component="section"
       sx={{
         py: { xs: 7, sm: 9, md: 12 },
-        background:
-          "linear-gradient(145deg, #FAF7FF 0%, #F3E8FF 48%, #FAF7FF 100%)",
+        background: `linear-gradient(145deg, ${
+          section.backgroundGradientStart || "#FAF7FF"
+        } 0%, ${
+          section.backgroundGradientMiddle || "#F3E8FF"
+        } 48%, ${
+          section.backgroundGradientEnd || "#FAF7FF"
+        } 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -65,7 +83,9 @@ const ServicesSection = () => {
           width: 260,
           height: 260,
           borderRadius: "50%",
-          background: "rgba(192, 132, 252, 0.10)",
+          background: section.decorationColor
+            ? `${section.decorationColor}1A`
+            : "rgba(192, 132, 252, 0.10)",
           filter: "blur(60px)",
           pointerEvents: "none",
         }}
@@ -79,7 +99,9 @@ const ServicesSection = () => {
           width: 300,
           height: 300,
           borderRadius: "50%",
-          background: "rgba(147, 51, 234, 0.08)",
+          background: section.decorationSecondaryColor
+            ? `${section.decorationSecondaryColor}14`
+            : "rgba(147, 51, 234, 0.08)",
           filter: "blur(70px)",
           pointerEvents: "none",
         }}
@@ -104,29 +126,36 @@ const ServicesSection = () => {
               px: 2,
               py: 0.8,
               borderRadius: 10,
-              backgroundColor: "#F3E8FF",
-              border: "1px solid #E9D5FF",
+              backgroundColor: section.backgroundColor || "#F3E8FF",
+              border: `1px solid ${
+                section.cardBorderColor || "#E9D5FF"
+              }`,
               mb: 2.5,
             }}
           >
-            <AutoAwesome sx={{ fontSize: 17, color: "#9333EA" }} />
+            <AutoAwesome
+              sx={{
+                fontSize: 17,
+                color: section.sectionHighlightColor || "#9333EA",
+              }}
+            />
 
             <Typography
               sx={{
-                color: "#7E22CE",
+                color: section.sectionLabelColor || "#7E22CE",
                 fontSize: "0.78rem",
                 fontWeight: 700,
                 letterSpacing: 1.3,
               }}
             >
-              WHAT WE OFFER
+              {section.sectionLabel || "WHAT WE OFFER"}
             </Typography>
           </Box>
 
           <Typography
             variant="h2"
             sx={{
-              color: "#3B0764",
+              color: section.sectionTitleColor || "#3B0764",
               fontWeight: 800,
               fontSize: {
                 xs: "2rem",
@@ -138,20 +167,20 @@ const ServicesSection = () => {
               mb: 2,
             }}
           >
-            Our Professional{" "}
+            {section.sectionTitle || "Our Professional"}{" "}
             <Box
               component="span"
               sx={{
-                color: "#9333EA",
+                color: section.sectionHighlightColor || "#9333EA",
               }}
             >
-              Services
+              {section.sectionHighlight || "Services"}
             </Box>
           </Typography>
 
           <Typography
             sx={{
-              color: "#806B91",
+              color: section.sectionDescriptionColor || "#806B91",
               fontSize: {
                 xs: "0.95rem",
                 sm: "1.05rem",
@@ -160,9 +189,8 @@ const ServicesSection = () => {
               fontFamily: "var(--sans)",
             }}
           >
-            Professional academic writing services tailored to your needs.
-            We are committed to delivering quality work with care and
-            dedication.
+            {section.sectionDescription ||
+              "Professional academic writing services tailored to your needs. We are committed to delivering quality work with care and dedication."}
           </Typography>
 
           <Box
@@ -170,8 +198,11 @@ const ServicesSection = () => {
               width: 65,
               height: 4,
               borderRadius: 5,
-              background:
-                "linear-gradient(90deg, #9333EA, #C084FC)",
+              background: `linear-gradient(90deg, ${
+                section.dividerStartColor || "#9333EA"
+              }, ${
+                section.dividerEndColor || "#C084FC"
+              })`,
               mx: "auto",
               mt: 3,
             }}
@@ -244,9 +275,14 @@ const ServicesSection = () => {
                     flexDirection: "column",
                     p: 1.2,
                     borderRadius: 4,
-                    background:
-                      "linear-gradient(145deg, #FFFFFF 0%, #FCF9FF 100%)",
-                    border: "1px solid #E9D5FF",
+                    background: `linear-gradient(145deg, ${
+                      section.cardBackgroundColor || "#FFFFFF"
+                    } 0%, ${
+                      section.cardGradientEndColor || "#FCF9FF"
+                    } 100%)`,
+                    border: `1px solid ${
+                      section.cardBorderColor || "#E9D5FF"
+                    }`,
                     boxShadow:
                       "0 8px 28px rgba(88, 28, 135, 0.06)",
                     transition: "all 0.35s ease",
@@ -254,7 +290,8 @@ const ServicesSection = () => {
 
                     "&:hover": {
                       transform: "translateY(-9px)",
-                      borderColor: "#C084FC",
+                      borderColor:
+                        section.cardHoverBorderColor || "#C084FC",
                       boxShadow:
                         "0 20px 45px rgba(88, 28, 135, 0.13)",
                     },
@@ -264,8 +301,10 @@ const ServicesSection = () => {
                     },
 
                     "&:hover .service-arrow": {
-                      backgroundColor: "#9333EA",
-                      color: "#FFFFFF",
+                      backgroundColor:
+                        section.cardHoverBackgroundColor || "#9333EA",
+                      color:
+                        section.cardArrowHoverColor || "#FFFFFF",
                       transform: "translate(3px, -3px)",
                     },
                   }}
@@ -282,7 +321,8 @@ const ServicesSection = () => {
                         borderRadius: 3,
                         overflow: "hidden",
                         position: "relative",
-                        backgroundColor: "#F3E8FF",
+                        backgroundColor:
+                          section.imageBackgroundColor || "#F3E8FF",
                       }}
                     >
                       <CardMedia
@@ -290,6 +330,9 @@ const ServicesSection = () => {
                         className="service-image"
                         image={getImageUrl(service.image)}
                         alt={service.title || "Service"}
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
                         sx={{
                           width: "100%",
                           height: "100%",
@@ -333,7 +376,7 @@ const ServicesSection = () => {
                       <Typography
                         variant="h5"
                         sx={{
-                          color: "#581C87",
+                          color: section.cardTitleColor || "#581C87",
                           fontWeight: 750,
                           fontSize: {
                             xs: "1.15rem",
@@ -356,8 +399,9 @@ const ServicesSection = () => {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          color: "#9333EA",
-                          backgroundColor: "#F3E8FF",
+                          color: section.cardArrowColor || "#9333EA",
+                          backgroundColor:
+                            section.cardArrowBackgroundColor || "#F3E8FF",
                           transition: "all 0.3s ease",
                         }}
                       >
@@ -367,7 +411,8 @@ const ServicesSection = () => {
 
                     <Typography
                       sx={{
-                        color: "#806B91",
+                        color:
+                          section.cardDescriptionColor || "#806B91",
                         fontSize: "0.93rem",
                         lineHeight: 1.8,
                         fontFamily: "var(--sans)",

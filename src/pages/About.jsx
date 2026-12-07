@@ -25,6 +25,7 @@ import {
 } from "@mui/icons-material";
 
 import { getAbout } from "../services/aboutService";
+import { getAboutSection } from "../services/aboutService";
 
 const PRIMARY = "#581C87";
 const SECONDARY = "#9333EA";
@@ -35,43 +36,70 @@ const BORDER = "#E9D5FF";
 
 const About = () => {
   const [about, setAbout] = useState(null);
+  const [sectionSettings, setSectionSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-
-
+  // Fetch About Content and About Design Settings
   useEffect(() => {
-      // Fetch About Data
-  const fetchAbout = async () => {
-    try {
-      setLoading(true);
-      setError("");
+    const fetchAbout = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const data = await getAbout();
+        const [aboutResult, settingsResult] = await Promise.allSettled([
+          getAbout(),
+          getAboutSection(),
+        ]);
 
-      if (data.success && data.getabout?.length > 0) {
-        const activeAbout = data.getabout.find(
-          (item) => item.isActive === true
+        // ABOUT CONTENT
+        if (aboutResult.status === "fulfilled") {
+          const data = aboutResult.value;
+
+          if (data.success && data.getabout?.length > 0) {
+            const activeAbout = data.getabout.find(
+              (item) =>
+                item.isActive === true || item.isActive === "true"
+            );
+
+            setAbout(activeAbout || data.getabout[0]);
+          } else {
+            setAbout(null);
+          }
+        } else {
+          throw aboutResult.reason;
+        }
+
+        // ABOUT DESIGN SETTINGS
+        if (settingsResult.status === "fulfilled") {
+          const settingsData = settingsResult.value;
+
+          setSectionSettings(settingsData.aboutSection || null);
+        } else {
+          console.warn(
+            "About Section Settings API Error:",
+            settingsResult.reason
+          );
+
+          // Settings API fail aana default colors use pannum
+          setSectionSettings(null);
+        }
+      } catch (err) {
+        console.error("About API Error:", err);
+
+        setError(
+          err.response?.data?.message ||
+            "Unable to load About information."
         );
-
-        setAbout(activeAbout || null);
-      } else {
-        setAbout(null);
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.error("About API Error:", err);
+    };
 
-      setError(
-        err.response?.data?.message ||
-          "Unable to load About information."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
     fetchAbout();
   }, []);
 
+  // Loading
   if (loading) {
     return (
       <Box
@@ -88,6 +116,7 @@ const About = () => {
     );
   }
 
+  // Error
   if (error) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -96,6 +125,7 @@ const About = () => {
     );
   }
 
+  // No About Data
   if (!about) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -106,6 +136,10 @@ const About = () => {
     );
   }
 
+  // Dynamic Design Settings
+  const design = sectionSettings || {};
+
+  // Statistics
   const statistics = [
     {
       label: about.experienceLabel || "Years Experience",
@@ -129,12 +163,14 @@ const About = () => {
     },
   ];
 
+  // Image URL
   const imageUrl = about.image
     ? `http://localhost:5000/${about.image.replace(/\\/g, "/")}`
     : "";
 
+  // Section Label
   const sectionLabel = {
-    color: SECONDARY,
+    color: design.aboutLabelColor || SECONDARY,
     fontWeight: 800,
     letterSpacing: 2,
     fontSize: 12,
@@ -143,27 +179,29 @@ const About = () => {
     textTransform: "uppercase",
   };
 
+  // Heading Style
   const headingStyle = {
-    color: PRIMARY,
+    color: design.purposeHeadingColor || PRIMARY,
     fontWeight: 800,
     fontSize: { xs: 26, sm: 32, md: 38 },
     lineHeight: 1.3,
     textAlign: "center",
   };
 
+  // Purpose Cards
   const purposeCard = {
     p: { xs: 2.5, sm: 3, md: 4 },
     height: "100%",
     boxSizing: "border-box",
-    backgroundColor: "#FFFFFF",
-    border: `1px solid ${BORDER}`,
+    backgroundColor: design.cardBackgroundColor || "#FFFFFF",
+    border: `1px solid ${design.cardBorderColor || BORDER}`,
     borderRadius: 4,
     transition: "all 0.3s ease",
     overflow: "hidden",
 
     "&:hover": {
       transform: { xs: "none", md: "translateY(-6px)" },
-      borderColor: "#C084FC",
+      borderColor: design.accentColor || "#C084FC",
       boxShadow: "0 16px 35px rgba(88,28,135,0.10)",
     },
   };
@@ -171,7 +209,7 @@ const About = () => {
   return (
     <Box
       sx={{
-        backgroundColor: PAGE_BG,
+        backgroundColor: design.aboutBackground || PAGE_BG,
         minHeight: "100vh",
         overflow: "hidden",
       }}
@@ -182,6 +220,7 @@ const About = () => {
           position: "relative",
           overflow: "hidden",
           background:
+            design.heroBackground ||
             "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 45%, #C084FC 100%)",
           py: { xs: 8, md: 12 },
           px: 2,
@@ -234,7 +273,7 @@ const About = () => {
             >
               <AutoAwesome
                 sx={{
-                  color: SECONDARY,
+                  color: design.iconColor || SECONDARY,
                   fontSize: 18,
                   filter:
                     "drop-shadow(0 0 5px rgba(168,85,247,0.7))",
@@ -243,7 +282,7 @@ const About = () => {
 
               <Typography
                 sx={{
-                  color: PRIMARY,
+                  color: design.heroTitleColor || PRIMARY,
                   fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: 1.8,
@@ -256,7 +295,7 @@ const About = () => {
             <Typography
               variant="h1"
               sx={{
-                color: PRIMARY,
+                color: design.heroTitleColor || PRIMARY,
                 fontWeight: 900,
                 fontSize: {
                   xs: "2.2rem",
@@ -273,7 +312,7 @@ const About = () => {
             {about.subtitle && (
               <Typography
                 sx={{
-                  color: "#6B537D",
+                  color: design.heroSubtitleColor || "#6B537D",
                   maxWidth: 680,
                   mx: "auto",
                   lineHeight: 1.9,
@@ -290,7 +329,7 @@ const About = () => {
                 width: 65,
                 height: 4,
                 borderRadius: 5,
-                backgroundColor: SECONDARY,
+                backgroundColor: design.accentColor || SECONDARY,
                 mt: 1,
               }}
             />
@@ -299,7 +338,6 @@ const About = () => {
       </Box>
 
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 11 } }}>
-
         {/* ABOUT DESCRIPTION */}
         <Grid
           container
@@ -317,6 +355,7 @@ const About = () => {
               <Typography
                 sx={{
                   ...sectionLabel,
+                  color: design.aboutLabelColor || SECONDARY,
                   textAlign: { xs: "center", md: "left" },
                 }}
               >
@@ -326,7 +365,7 @@ const About = () => {
               <Typography
                 variant="h3"
                 sx={{
-                  color: PRIMARY,
+                  color: design.aboutHeadingColor || PRIMARY,
                   fontWeight: 800,
                   fontSize: { xs: 27, md: 36 },
                   lineHeight: 1.35,
@@ -339,7 +378,7 @@ const About = () => {
 
               <Typography
                 sx={{
-                  color: TEXT,
+                  color: design.aboutDescriptionColor || TEXT,
                   fontSize: 15,
                   lineHeight: 2,
                   whiteSpace: "pre-line",
@@ -368,13 +407,13 @@ const About = () => {
                     width: 35,
                     height: 3,
                     borderRadius: 5,
-                    backgroundColor: SECONDARY,
+                    backgroundColor: design.accentColor || SECONDARY,
                   }}
                 />
 
                 <Typography
                   sx={{
-                    color: PRIMARY,
+                    color: design.aboutTaglineColor || PRIMARY,
                     fontSize: 13,
                     fontWeight: 700,
                   }}
@@ -382,7 +421,12 @@ const About = () => {
                   {about.tagline}
                 </Typography>
 
-                <ArrowForward sx={{ color: SECONDARY, fontSize: 18 }} />
+                <ArrowForward
+                  sx={{
+                    color: design.accentColor || SECONDARY,
+                    fontSize: 18,
+                  }}
+                />
               </Stack>
             </Box>
           </Grid>
@@ -409,7 +453,7 @@ const About = () => {
                   width: "85%",
                   height: "88%",
                   borderRadius: 5,
-                  backgroundColor: "#D8B4FE",
+                  backgroundColor: design.accentColor || "#D8B4FE",
                   transform: "rotate(4deg)",
                 }}
               />
@@ -444,13 +488,19 @@ const About = () => {
                     zIndex: 1,
                     height: { xs: 260, md: 400 },
                     borderRadius: 5,
-                    backgroundColor: LIGHT_PURPLE,
+                    backgroundColor:
+                      design.iconBackgroundColor || LIGHT_PURPLE,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <School sx={{ fontSize: 85, color: PRIMARY }} />
+                  <School
+                    sx={{
+                      fontSize: 85,
+                      color: design.iconColor || PRIMARY,
+                    }}
+                  />
                 </Box>
               )}
 
@@ -461,8 +511,11 @@ const About = () => {
                   bottom: 0,
                   left: { xs: 0, md: -15 },
                   maxWidth: "95%",
-                  backgroundColor: "#FFFFFF",
-                  border: `1px solid ${BORDER}`,
+                  backgroundColor:
+                    design.cardBackgroundColor || "#FFFFFF",
+                  border: `1px solid ${
+                    design.cardBorderColor || BORDER
+                  }`,
                   borderRadius: 3,
                   px: 2,
                   py: 1.5,
@@ -477,11 +530,16 @@ const About = () => {
                     alignItems: "center",
                   }}
                 >
-                  <AutoAwesome sx={{ color: SECONDARY, flexShrink: 0 }} />
+                  <AutoAwesome
+                    sx={{
+                      color: design.iconColor || SECONDARY,
+                      flexShrink: 0,
+                    }}
+                  />
 
                   <Typography
                     sx={{
-                      color: PRIMARY,
+                      color: design.aboutTaglineColor || PRIMARY,
                       fontWeight: 800,
                       fontSize: 12,
                       overflowWrap: "anywhere",
@@ -496,13 +554,28 @@ const About = () => {
         </Grid>
 
         {/* MISSION AND VISION */}
-        <Box sx={{ mt: { xs: 9, md: 14 } }}>
+        <Box
+          sx={{
+            mt: { xs: 9, md: 14 },
+          }}
+        >
           <Box sx={{ textAlign: "center", mb: 5 }}>
-            <Typography sx={sectionLabel}>
+            <Typography
+              sx={{
+                ...sectionLabel,
+                color: design.purposeLabelColor || SECONDARY,
+              }}
+            >
               {about.purposeLabel}
             </Typography>
 
-            <Typography variant="h3" sx={headingStyle}>
+            <Typography
+              variant="h3"
+              sx={{
+                ...headingStyle,
+                color: design.purposeHeadingColor || PRIMARY,
+              }}
+            >
               {about.purposeHeading}
             </Typography>
 
@@ -510,7 +583,7 @@ const About = () => {
               sx={{
                 width: 55,
                 height: 4,
-                backgroundColor: SECONDARY,
+                backgroundColor: design.accentColor || SECONDARY,
                 borderRadius: 5,
                 mx: "auto",
                 mt: 2,
@@ -545,21 +618,25 @@ const About = () => {
                       minWidth: 55,
                       flexShrink: 0,
                       borderRadius: 3,
-                      backgroundColor: LIGHT_PURPLE,
+                      backgroundColor:
+                        design.iconBackgroundColor || LIGHT_PURPLE,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
                     <TrackChanges
-                      sx={{ color: SECONDARY, fontSize: 29 }}
+                      sx={{
+                        color: design.iconColor || SECONDARY,
+                        fontSize: 29,
+                      }}
                     />
                   </Box>
 
                   <Typography
                     variant="h5"
                     sx={{
-                      color: PRIMARY,
+                      color: design.missionTitleColor || PRIMARY,
                       fontWeight: 800,
                       fontSize: { xs: 20, sm: 22 },
                       overflowWrap: "anywhere",
@@ -569,11 +646,16 @@ const About = () => {
                   </Typography>
                 </Stack>
 
-                <Divider sx={{ borderColor: BORDER, mb: 2.5 }} />
+                <Divider
+                  sx={{
+                    borderColor: design.dividerColor || BORDER,
+                    mb: 2.5,
+                  }}
+                />
 
                 <Typography
                   sx={{
-                    color: TEXT,
+                    color: design.missionTextColor || TEXT,
                     fontSize: 14.5,
                     lineHeight: 2,
                     whiteSpace: "pre-line",
@@ -606,21 +688,25 @@ const About = () => {
                       minWidth: 55,
                       flexShrink: 0,
                       borderRadius: 3,
-                      backgroundColor: LIGHT_PURPLE,
+                      backgroundColor:
+                        design.iconBackgroundColor || LIGHT_PURPLE,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
                     <Visibility
-                      sx={{ color: SECONDARY, fontSize: 29 }}
+                      sx={{
+                        color: design.iconColor || SECONDARY,
+                        fontSize: 29,
+                      }}
                     />
                   </Box>
 
                   <Typography
                     variant="h5"
                     sx={{
-                      color: PRIMARY,
+                      color: design.visionTitleColor || PRIMARY,
                       fontWeight: 800,
                       fontSize: { xs: 20, sm: 22 },
                       overflowWrap: "anywhere",
@@ -630,11 +716,16 @@ const About = () => {
                   </Typography>
                 </Stack>
 
-                <Divider sx={{ borderColor: BORDER, mb: 2.5 }} />
+                <Divider
+                  sx={{
+                    borderColor: design.dividerColor || BORDER,
+                    mb: 2.5,
+                  }}
+                />
 
                 <Typography
                   sx={{
-                    color: TEXT,
+                    color: design.visionTextColor || TEXT,
                     fontSize: 14.5,
                     lineHeight: 2,
                     whiteSpace: "pre-line",
@@ -656,13 +747,19 @@ const About = () => {
           position: "relative",
           overflow: "hidden",
           background:
+            design.achievementsBackground ||
             "linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 55%, #DDD6FE 100%)",
           py: { xs: 7, md: 10 },
         }}
       >
         <Container maxWidth="lg">
           <Box sx={{ textAlign: "center", mb: { xs: 4, md: 6 } }}>
-            <Typography sx={sectionLabel}>
+            <Typography
+              sx={{
+                ...sectionLabel,
+                color: design.achievementsLabelColor || SECONDARY,
+              }}
+            >
               {about.achievementsLabel}
             </Typography>
 
@@ -670,6 +767,7 @@ const About = () => {
               variant="h3"
               sx={{
                 ...headingStyle,
+                color: design.achievementsHeadingColor || PRIMARY,
                 mb: 2,
               }}
             >
@@ -678,7 +776,7 @@ const About = () => {
 
             <Typography
               sx={{
-                color: TEXT,
+                color: design.achievementsDescriptionColor || TEXT,
                 fontSize: 14.5,
                 lineHeight: 1.9,
                 maxWidth: 650,
@@ -719,8 +817,11 @@ const About = () => {
                       minHeight: { xs: 165, sm: 190 },
                       height: "100%",
                       boxSizing: "border-box",
-                      backgroundColor: "#FFFFFF",
-                      border: `1px solid ${BORDER}`,
+                      backgroundColor:
+                        design.cardBackgroundColor || "#FFFFFF",
+                      border: `1px solid ${
+                        design.cardBorderColor || BORDER
+                      }`,
                       borderRadius: { xs: 3, md: 4 },
                       textAlign: "center",
                       display: "flex",
@@ -731,10 +832,13 @@ const About = () => {
                       overflow: "hidden",
 
                       "&:hover": {
-                        transform: { xs: "none", md: "translateY(-7px)" },
+                        transform: {
+                          xs: "none",
+                          md: "translateY(-7px)",
+                        },
                         boxShadow:
                           "0 16px 35px rgba(88,28,135,0.12)",
-                        borderColor: "#C084FC",
+                        borderColor: design.accentColor || "#C084FC",
                       },
                     }}
                   >
@@ -744,7 +848,8 @@ const About = () => {
                         height: { xs: 43, sm: 55 },
                         minWidth: { xs: 43, sm: 55 },
                         borderRadius: 3,
-                        backgroundColor: LIGHT_PURPLE,
+                        backgroundColor:
+                          design.iconBackgroundColor || LIGHT_PURPLE,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -753,7 +858,7 @@ const About = () => {
                     >
                       <Icon
                         sx={{
-                          color: SECONDARY,
+                          color: design.iconColor || SECONDARY,
                           fontSize: { xs: 23, sm: 29 },
                         }}
                       />
@@ -761,7 +866,7 @@ const About = () => {
 
                     <Typography
                       sx={{
-                        color: PRIMARY,
+                        color: design.statisticsNumberColor || PRIMARY,
                         fontSize: {
                           xs: 22,
                           sm: 27,
@@ -782,14 +887,14 @@ const About = () => {
                         width: 35,
                         mx: "auto",
                         mb: 1.5,
-                        borderColor: "#D8B4FE",
+                        borderColor: design.dividerColor || "#D8B4FE",
                         borderBottomWidth: 2,
                       }}
                     />
 
                     <Typography
                       sx={{
-                        color: TEXT,
+                        color: design.statisticsLabelColor || TEXT,
                         fontSize: {
                           xs: 10.5,
                           sm: 12,

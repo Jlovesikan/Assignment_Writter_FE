@@ -16,29 +16,95 @@ import {
 
 import { Link } from "react-router-dom";
 
-import getCTA from "../../services/ctaService";
+import getCTA, {
+  getCTASection,
+} from "../../services/ctaService";
+
+const defaultSection = {
+  backgroundGradientStart: "#581C87",
+  backgroundGradientMiddle: "#7E22CE",
+  backgroundGradientEnd: "#9333EA",
+
+  decorationBorderColor: "rgba(255,255,255,0.12)",
+  decorationBackgroundColor: "rgba(255,255,255,0.06)",
+
+  cardBackgroundColor: "rgba(255,255,255,0.10)",
+  cardBorderColor: "rgba(255,255,255,0.20)",
+  cardBoxShadow: "0 20px 60px rgba(35, 0, 65, 0.15)",
+  cardBackdropBlur: "12px",
+
+  badgeBackgroundColor: "rgba(255,255,255,0.14)",
+  badgeBorderColor: "rgba(255,255,255,0.22)",
+  badgeText: "LET'S GET STARTED",
+  badgeTextColor: "#FFFFFF",
+  badgeIconColor: "#FFFFFF",
+
+  buttonBorderRadius: "12px",
+  buttonShadow: "0 8px 25px rgba(35,0,65,0.16)",
+  buttonHoverShadow: "0 14px 30px rgba(35,0,65,0.22)",
+  buttonHoverTransform: "translateY(-4px)",
+  buttonArrowHoverTransform: "translateX(5px)",
+
+  bottomText: "Quality Work. On Time. Every Time.",
+  bottomTextColor: "#F3E8FF",
+
+  loadingBackgroundColor: "#FAF7FF",
+  loadingColor: "#9333EA",
+  loadingTextColor: "#806B91",
+
+  emptyBackgroundColor: "#FAF7FF",
+  emptyTextColor: "#806B91",
+};
 
 const CTA = () => {
   const [cta, setCta] = useState(null);
+  const [section, setSection] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchCTA = async () => {
+    const fetchCTAData = async () => {
       try {
-        const response = await getCTA();
+        const [ctaResult, sectionResult] =
+          await Promise.allSettled([
+            getCTA(),
+            getCTASection(),
+          ]);
 
-        if (response.success) {
-          setCta(response.cta || null);
+        if (ctaResult.status === "fulfilled") {
+          const response = ctaResult.value;
+
+          if (response.success) {
+            setCta(response.cta || null);
+          }
+        } else {
+          console.error(
+            "Error fetching CTA:",
+            ctaResult.reason
+          );
         }
-      } catch (error) {
-        console.error("Error fetching CTA:", error);
+
+        if (sectionResult.status === "fulfilled") {
+          const response = sectionResult.value;
+
+          setSection(response.ctaSection || {});
+        } else {
+          console.error(
+            "Error fetching CTA section:",
+            sectionResult.reason
+          );
+        }
       } finally {
         setLoading(false);
       }
     };
 
-    fetchCTA();
+    fetchCTAData();
   }, []);
+
+  const s = {
+    ...defaultSection,
+    ...section,
+  };
 
   // Loading State
   if (loading) {
@@ -50,16 +116,16 @@ const CTA = () => {
           flexDirection: "column",
           alignItems: "center",
           gap: 2,
-          backgroundColor: "#FAF7FF",
+          backgroundColor: s.loadingBackgroundColor,
         }}
       >
         <CircularProgress
           size={36}
           thickness={4}
-          sx={{ color: "#9333EA" }}
+          sx={{ color: s.loadingColor }}
         />
 
-        <Typography sx={{ color: "#806B91" }}>
+        <Typography sx={{ color: s.loadingTextColor }}>
           Loading CTA...
         </Typography>
       </Box>
@@ -73,10 +139,10 @@ const CTA = () => {
         sx={{
           py: 6,
           textAlign: "center",
-          backgroundColor: "#FAF7FF",
+          backgroundColor: s.emptyBackgroundColor,
         }}
       >
-        <Typography sx={{ color: "#806B91" }}>
+        <Typography sx={{ color: s.emptyTextColor }}>
           No CTA available at the moment.
         </Typography>
       </Box>
@@ -93,7 +159,7 @@ const CTA = () => {
         px: { xs: 2, sm: 3 },
         background:
           cta.backgroundColor ||
-          "linear-gradient(135deg, #581C87 0%, #7E22CE 50%, #9333EA 100%)",
+          `linear-gradient(135deg, ${s.backgroundGradientStart} 0%, ${s.backgroundGradientMiddle} 50%, ${s.backgroundGradientEnd} 100%)`,
       }}
     >
       {/* Decorative Circles */}
@@ -105,7 +171,7 @@ const CTA = () => {
           width: 280,
           height: 280,
           borderRadius: "50%",
-          border: "1px solid rgba(255,255,255,0.12)",
+          border: `1px solid ${s.decorationBorderColor}`,
           pointerEvents: "none",
         }}
       />
@@ -118,7 +184,7 @@ const CTA = () => {
           width: 350,
           height: 350,
           borderRadius: "50%",
-          border: "1px solid rgba(255,255,255,0.12)",
+          border: `1px solid ${s.decorationBorderColor}`,
           pointerEvents: "none",
         }}
       />
@@ -131,7 +197,7 @@ const CTA = () => {
           width: 100,
           height: 100,
           borderRadius: "50%",
-          backgroundColor: "rgba(255,255,255,0.06)",
+          backgroundColor: s.decorationBackgroundColor,
           filter: "blur(2px)",
           pointerEvents: "none",
         }}
@@ -151,10 +217,10 @@ const CTA = () => {
             px: { xs: 2.5, sm: 5, md: 7 },
             py: { xs: 5, sm: 6, md: 7 },
             borderRadius: { xs: 4, md: 5 },
-            backgroundColor: "rgba(255,255,255,0.10)",
-            border: "1px solid rgba(255,255,255,0.20)",
-            backdropFilter: "blur(12px)",
-            boxShadow: "0 20px 60px rgba(35, 0, 65, 0.15)",
+            backgroundColor: s.cardBackgroundColor,
+            border: `1px solid ${s.cardBorderColor}`,
+            backdropFilter: `blur(${s.cardBackdropBlur})`,
+            boxShadow: s.cardBoxShadow,
           }}
         >
           {/* Badge */}
@@ -167,26 +233,26 @@ const CTA = () => {
               py: 0.9,
               mb: 3,
               borderRadius: 10,
-              backgroundColor: "rgba(255,255,255,0.14)",
-              border: "1px solid rgba(255,255,255,0.22)",
+              backgroundColor: s.badgeBackgroundColor,
+              border: `1px solid ${s.badgeBorderColor}`,
             }}
           >
             <AutoAwesome
               sx={{
                 fontSize: 17,
-                color: cta.headingColor || "#FFFFFF",
+                color: s.badgeIconColor,
               }}
             />
 
             <Typography
               sx={{
-                color: cta.headingColor || "#FFFFFF",
+                color: s.badgeTextColor,
                 fontSize: "0.76rem",
                 fontWeight: 700,
                 letterSpacing: 1.3,
               }}
             >
-              LET'S GET STARTED
+              {s.badgeText}
             </Typography>
           </Box>
 
@@ -238,14 +304,14 @@ const CTA = () => {
               px: { xs: 3, sm: 4 },
               py: 1.5,
               minHeight: 52,
-              borderRadius: 3,
+              borderRadius: s.buttonBorderRadius,
               backgroundColor:
                 cta.buttonBackgroundColor || "#FFFFFF",
               color: cta.buttonTextColor || "#581C87",
               fontSize: "0.95rem",
               fontWeight: 800,
               textTransform: "none",
-              boxShadow: "0 8px 25px rgba(35,0,65,0.16)",
+              boxShadow: s.buttonShadow,
               transition: "all 0.3s ease",
 
               "& .MuiButton-endIcon": {
@@ -257,11 +323,11 @@ const CTA = () => {
                   cta.buttonHoverBackgroundColor || "#F3E8FF",
                 color:
                   cta.buttonHoverTextColor || "#581C87",
-                transform: "translateY(-4px)",
-                boxShadow: "0 14px 30px rgba(35,0,65,0.22)",
+                transform: s.buttonHoverTransform,
+                boxShadow: s.buttonHoverShadow,
 
                 "& .MuiButton-endIcon": {
-                  transform: "translateX(5px)",
+                  transform: s.buttonArrowHoverTransform,
                 },
               },
             }}
@@ -273,12 +339,12 @@ const CTA = () => {
           <Typography
             sx={{
               mt: 3,
-              color: cta.descriptionColor || "#F3E8FF",
+              color: s.bottomTextColor,
               fontSize: "0.8rem",
               opacity: 0.85,
             }}
           >
-            Quality Work. On Time. Every Time.
+            {s.bottomText}
           </Typography>
         </Box>
       </Container>
